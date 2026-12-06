@@ -1,41 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Hyrox Plan"/>
+<link rel="manifest" href="/manifest.json"/>
+<title>Marathon + Hyrox 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#e4e4e7;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+button,input{font-family:inherit}
+.hdr{background:#111;padding:18px 16px 12px;border-bottom:1px solid #1f1f1f}
+.hdr h1{font-size:1.15rem;color:#f4f4f5}.hdr .sub{font-size:.72rem;color:#71717a;margin-top:3px}
+.tabs{display:flex;background:#111;border-bottom:1px solid #1f1f1f;padding:0 16px;position:sticky;top:0;z-index:5}
+.tab{flex:1;padding:11px 0;font-size:.8rem;font-weight:600;color:#52525b;background:none;border:none;border-bottom:2px solid transparent}
+.tab.on{color:#f4f4f5;border-bottom-color:#14b8a6}
+.tbtn{font-size:.72rem;color:#6b7280;text-decoration:underline;background:none;border:none;margin:10px 16px 0}
+#races{display:none;margin:8px 16px 0;flex-direction:column;gap:6px}
+.rr{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;font-size:.8rem;font-weight:600;color:#fff}
+.rr.m{background:#059669}.rr.a{background:#dc2626}
+.wrap{padding:12px 16px}
+.wk{border-radius:14px;overflow:hidden;margin-bottom:14px;border:1px solid #1f1f1f;background:#111}
+.wk.past{opacity:.45}
+.wh{padding:12px 14px;cursor:pointer}
+.wl{font-size:.85rem;font-weight:700;color:#fff}.wd{font-size:.68rem;color:rgba(255,255,255,.75);margin-top:2px}
+.wn{font-size:.67rem;color:rgba(255,255,255,.7);margin-top:5px}
+.wp{font-size:.62rem;color:rgba(255,255,255,.7);margin-top:5px}
+.ph-phase1 .wh{background:#2563eb}.ph-phase2 .wh{background:#7c3aed}.ph-phase3 .wh{background:#d97706}
+.ph-phase4 .wh{background:#db2777}.ph-taper1 .wh{background:#059669}.ph-taper2 .wh{background:#0891b2}
+.ph-recovery .wh{background:#6b7280}.ph-deload .wh{background:#64748b}
+.days{display:none;padding:8px;gap:6px;flex-direction:column}
+.wk.open .days{display:flex}
+.d{border:1px solid #2a2a2a;border-radius:10px;background:#1a1a1a;overflow:hidden}
+.dh{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer}
+.dd{width:9px;height:9px;border-radius:50%;background:#3f3f46;flex-shrink:0}
+.t-run-easy .dd{background:#38bdf8}.t-run-quality .dd{background:#818cf8}.t-long-run .dd{background:#60a5fa}
+.t-combo .dd{background:#14b8a6}.t-strength .dd{background:#fb923c}.t-race .dd{background:#f87171}
+.dl{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#71717a}
+.dt{font-size:.78rem;font-weight:600;color:#e4e4e7;margin-top:1px}
+.dx{margin-left:auto;font-size:.68rem;color:#52525b;flex-shrink:0}
+.db{display:none;padding:2px 11px 10px;border-top:1px solid #2a2a2a}
+.d.open .db{display:block}
+.ex{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid #2a2a2a}
+.ex:last-child{border-bottom:none}
+.ck{width:26px;height:26px;border-radius:7px;border:2px solid #3f3f46;background:#1a1a1a;color:#fff;font-size:.75rem;font-weight:700;flex-shrink:0}
+.ck.on{background:#14b8a6;border-color:#14b8a6}
+.ei{flex:1;min-width:0}.en{font-size:.8rem;color:#e4e4e7}.en.x{text-decoration:line-through;color:#52525b}
+.es{font-size:.67rem;color:#52525b;margin-top:1px}
+.in{width:52px;text-align:right;font-size:.8rem;border:1px solid #3f3f46;border-radius:7px;padding:4px 5px;background:#111;color:#e4e4e7}
+.in:focus{outline:none;border-color:#14b8a6}
+.u{font-size:.6rem;color:#52525b}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.nb{width:44px;height:44px;border-radius:10px;background:#1a1a1a;border:1px solid #2a2a2a;color:#a1a1aa;font-size:1.3rem}
+.nd{flex:1;text-align:center;font-size:.9rem;font-weight:600}
+.tt{font-size:1.3rem;font-weight:800;color:#f4f4f5;margin:6px 0 4px}.ts{font-size:.75rem;color:#52525b;margin-bottom:14px}
+.card{background:#111;border:1px solid #1f1f1f;border-radius:14px;padding:6px 14px}
+.empty{text-align:center;padding:50px 0;color:#52525b}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>Marathon + Hyrox 2027</h1>
+<div class="sub">Manchester 18 Apr &middot; Olympia Hyrox 2 May (TBC) &middot; Amsterdam 31 Oct</div></div>
+<div class="tabs"><button class="tab on" id="tCal" onclick="tab('cal')">Calendar</button><button class="tab" id="tTod" onclick="tab('tod')">Today</button></div>
+<div id="cal">
+<button class="tbtn" onclick="var r=document.getElementById('races');r.style.display=r.style.display=='flex'?'none':'flex'">Race calendar</button>
+<div id="races">
+<div class="rr m"><span>Manchester Marathon</span><span>Sun 18 Apr</span></div>
+<div class="rr a"><span>HYROX Olympia (doubles)</span><span>24 Apr - 2 May (TBC)</span></div>
+<div class="rr m"><span>Amsterdam Marathon</span><span>Sun 31 Oct</span></div>
+</div>
+<div class="wrap" id="weeks"></div>
+</div>
+<div id="tod" style="display:none"><div class="wrap" id="todbody"></div></div>
 <script>
-try{
-parseDateStr=function(str,yr){var m=str.trim().match(/^([A-Za-z]+)\s+(\d+)$/);if(!m)return null;var mon=MONTH_MAP[m[1].toLowerCase().substring(0,3)];if(mon===undefined)return null;return new Date(yr||2026,mon,parseInt(m[2],10),0,0,0,0);};
-parseWeekDates=function(dt){var ym=dt.match(/(\d{4})\s*$/);var yr=ym?parseInt(ym[1],10):2026;var core=ym?dt.replace(/\s*\d{4}\s*$/,""):dt;var sep=core.indexOf(" - ")>=0?" - ":"-";var p=core.split(sep).map(function(x){return x.trim();});var start=parseDateStr(p[0],yr);if(!start)return null;var e=p[p.length-1];var end=/^[a-zA-Z]/.test(e)?parseDateStr(e,yr):new Date(yr,start.getMonth(),parseInt(e,10));if(!end)return null;if(start>end)start.setFullYear(yr-1);end.setHours(23,59,59,999);return{start:start,end:end};};
-var SC={base:{up:UPPER_AL,lo:SQUAT_AL,po:HINGE_AL,st:null},intro:{up:UPPER_A,lo:SQUAT_A,po:HINGE_A,st:STATION_A},peak:{up:UPPER_C,lo:SQUAT_C,po:HINGE_C,st:STATION_C},sim:{up:UPPER_B,lo:SQUAT_B,po:HINGE_B,st:STATION_B},taper:{up:UPPER_CL,lo:SQUAT_CL,po:HINGE_CL,st:STATION_CL},rec:{up:UPPER_REC1,lo:SQUAT_REC1,po:HINGE_REC1,st:null},none:{up:null,lo:null,po:null,st:null}};
-var N=null;
-var RUNS=[
-["Dec 7-13 2026","recovery","Post-Hyrox recovery","none",[N,N,N,N,N,N,N],"Full rest."],
-["Dec 14-20 2026","recovery","Pre-Runna reset","rec",[N,N,N,N,N,N,N],"Bodyweight only. Runna starts 21 Dec."],
-["Dec 21-27 2026","phase1","Wk 1 · Base","base",["Easy 7.5km",N,"Easy 10km","Tempo 7.6km","Easy 6.5km",N,"Long 22km"],"60–70% load."],
-["Dec 28 - Jan 3 2027","phase1","Wk 2 · Base","base",["Easy 9km",N,"Easy 10km","Intervals 8km","Easy 6.5km",N,"Long 23km"],""],
-["Jan 4-10 2027","phase1","Wk 3 · Base","base",["Easy 9km",N,"Easy 10km","Tempo 9km","Easy 8km",N,"Long 24km"],""],
-["Jan 11-17 2027","phase1","Wk 4 · Base","base",[N,"Easy 9km",N,"Tempo 6.5km","Easy 9km",N,"Long 12km"],""],
-["Jan 18-24 2027","phase2","Wk 5 · Hyrox intro","intro",["Easy 10km",N,"Easy 12km","Intervals 7.9km","Easy 8km",N,"Long 26km"],"Stations added Friday."],
-["Jan 25-31 2027","phase2","Wk 6 · Hyrox intro","intro",["Easy 13km",N,"Easy 14km","Tempo 12km","Easy 8km",N,"Long 21.1km"],""],
-["Feb 1-7 2027","phase3","Wk 7 · Peak mileage","peak",["Easy 12km",N,"Easy 15km","Tempo 10km","Easy 6.5km",N,"Long 28km"],""],
-["Feb 8-14 2027","deload","Wk 8 · Deload","intro",[N,"Easy 13km",N,"Intervals 7km","Easy 9km",N,"Long 14km"],"Deload."],
-["Feb 15-21 2027","phase3","Wk 9 · Peak mileage","peak",["Easy 11km",N,"Easy 15km","Tempo 12km","Easy 7.5km",N,"Long 30km"],""],
-["Feb 22-28 2027","phase3","Wk 10 · Peak mileage","peak",["Easy 13km",N,"Easy 15km","Tempo 13km","Easy 12km",N,"Long 24km"],""],
-["Mar 1-7 2027","phase3","Wk 11 · Peak mileage","peak",["Easy 13km",N,"Easy 15km","Intervals 13km","Easy 8km",N,"Long 32km"],""],
-["Mar 8-14 2027","phase4","Wk 12 · Sim block","sim",[N,"Easy 13km",N,"Tempo 9km","Easy 11km",N,"Long 15km"],"Hyrox sim Friday."],
-["Mar 15-21 2027","phase4","Wk 13 · Sim block","sim",["Easy 13km",N,"Easy 15km","Tempo 11km","Easy 12km",N,"Long 34km"],""],
-["Mar 22-28 2027","phase4","Wk 14 · Sim block","sim",["Easy 14km",N,"Easy 14km","Intervals 13km","Easy 11km",N,"Long 31km"],"Hyrox sim Friday."],
-["Mar 29 - Apr 4 2027","taper1","Wk 15 · Manchester taper","taper",["Easy 13km",N,"Easy 15km","Tempo 10km","Easy 11km",N,"Long 21.1km"],""],
-["Apr 5-11 2027","taper1","Wk 16 · Manchester taper","taper",[N,"Easy 12km",N,"Tempo 9km","Easy 12km",N,"Long 13km"],""],
-["Apr 12-18 2027","taper1","Wk 17 · Race week","taper",[N,"Easy 8km",N,"Taper intervals 8km",N,N,"RACE"],"Manchester Marathon Sun 18 Apr.","Manchester Marathon 42.2km"],
-["Apr 19-25 2027","recovery","Wk 18 · Recovery","none",[N,N,N,N,N,"Easy 30-40min","Easy 30-40min"],"Walking and mobility until 24 Apr."],
-["Apr 26 - May 2 2027","taper2","Wk 19 · Olympia taper","none",["Easy 30min",N,"Easy 30min + strides",N,"Easy 20min",N,"RACE"],"Olympia assumed Sun 2 May. Confirm date.","HYROX Olympia (doubles)"]
+var N=null,L=localStorage;
+function ld(k){try{return JSON.parse(L.getItem(k))||{}}catch(e){return{}}}
+function sv(k,o){try{L.setItem(k,JSON.stringify(o))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+// name|reps|kind (w = log weight x reps, b = tick only)
+var T={
+up:["Jammer Press (heavy, both arms)|6|w","Pull-ups|AMRAP|b","Bench Press|8|w","Single-arm DB Row|10/side|w","Ski Erg 250m hard|250m|b","Landmine Rotation|10/side|w"],
+lo:["Back Squat|5|w","Jammer Press (alternating)|8/arm|w","Bulgarian Split Squat|8/side|w","Walking Lunge 20m|20m|w","Wall Balls|15|w","Hanging Leg Raise|10|b"],
+po:["Romanian Deadlift|8|w","Trap Bar Deadlift|5|w","Single-leg RDL|8/side|w","Hip Thrust|10|w","Nordic Hamstring Curl|6|b","Side Plank Hip Raise|10/side|b"],
+st:["Jammer Press Drive 20m|20m|w","Sled Pull 20m|20m|w","Sandbag Lunges 20m|20m|w","Burpee Broad Jumps|10|b","Row 500m|500m|b","Farmers Carry 40m|40m|w"]
+};
+// level: sets, which sessions run (u=Mon upper, l=Tue lower, p=Sat posterior, s=Fri stations)
+var LV={base:{n:3,u:1,l:1,p:1,s:0},build:{n:4,u:1,l:1,p:1,s:1},peak:{n:4,u:1,l:1,p:0,s:1},taper:{n:2,u:1,l:1,p:0,s:1},none:{n:0,u:0,l:0,p:0,s:0}};
+// [Monday start, phase, label, level, runs Mon..Sun, note, race name]
+var W=[
+["2026-12-07","recovery","Post-Hyrox recovery","none",[N,N,N,N,N,N,N],"Full rest. Walking and mobility only."],
+["2026-12-14","recovery","Pre-Runna reset","none",[N,N,N,N,N,N,N],"Easy walking. Runna starts Mon 21 Dec."],
+["2026-12-21","phase1","Wk 1 · Base","base",["Easy 7.5km",N,"Easy 10km","Tempo 7.6km","Easy 6.5km",N,"Long 22km"],"Lift at 60-70% load."],
+["2026-12-28","phase1","Wk 2 · Base","base",["Easy 9km",N,"Easy 10km","Intervals 8km","Easy 6.5km",N,"Long 23km"],""],
+["2027-01-04","phase1","Wk 3 · Base","base",["Easy 9km",N,"Easy 10km","Tempo 9km","Easy 8km",N,"Long 24km"],""],
+["2027-01-11","phase1","Wk 4 · Base","base",[N,"Easy 9km",N,"Tempo 6.5km","Easy 9km",N,"Long 12km"],"Tuesday run: lower session dropped."],
+["2027-01-18","phase2","Wk 5 · Hyrox intro","build",["Easy 10km",N,"Easy 12km","Intervals 7.9km","Easy 8km",N,"Long 26km"],"Stations added Friday."],
+["2027-01-25","phase2","Wk 6 · Hyrox intro","build",["Easy 13km",N,"Easy 14km","Tempo 12km","Easy 8km",N,"Long 21.1km"],""],
+["2027-02-01","phase3","Wk 7 · Peak mileage","peak",["Easy 12km",N,"Easy 15km","Tempo 10km","Easy 6.5km",N,"Long 28km"],"No Saturday session."],
+["2027-02-08","deload","Wk 8 · Deload","build",[N,"Easy 13km",N,"Intervals 7km","Easy 9km",N,"Long 14km"],"Deload week."],
+["2027-02-15","phase3","Wk 9 · Peak mileage","peak",["Easy 11km",N,"Easy 15km","Tempo 12km","Easy 7.5km",N,"Long 30km"],""],
+["2027-02-22","phase3","Wk 10 · Peak mileage","peak",["Easy 13km",N,"Easy 15km","Tempo 13km","Easy 12km",N,"Long 24km"],""],
+["2027-03-01","phase3","Wk 11 · Peak mileage","peak",["Easy 13km",N,"Easy 15km","Intervals 13km","Easy 8km",N,"Long 32km"],""],
+["2027-03-08","phase4","Wk 12 · Hyrox sim","build",[N,"Easy 13km",N,"Tempo 9km","Easy 11km",N,"Long 15km"],"Full Hyrox sim on Friday."],
+["2027-03-15","phase4","Wk 13 · Hyrox sim","peak",["Easy 13km",N,"Easy 15km","Tempo 11km","Easy 12km",N,"Long 34km"],""],
+["2027-03-22","phase4","Wk 14 · Hyrox sim","build",["Easy 14km",N,"Easy 14km","Intervals 13km","Easy 11km",N,"Long 31km"],"Full Hyrox sim on Friday."],
+["2027-03-29","taper1","Wk 15 · Manchester taper","taper",["Easy 13km",N,"Easy 15km","Tempo 10km","Easy 11km",N,"Long 21.1km"],"Cut lifting volume."],
+["2027-04-05","taper1","Wk 16 · Manchester taper","taper",[N,"Easy 12km",N,"Tempo 9km","Easy 12km",N,"Long 13km"],"Tuesday run: lower session dropped."],
+["2027-04-12","taper1","Wk 17 · Race week","none",[N,"Easy 8km",N,"Taper intervals 8km",N,N,"RACE"],"Manchester Marathon Sun 18 Apr.","Manchester Marathon 42.2km"],
+["2027-04-19","recovery","Wk 18 · Recovery","none",[N,N,N,N,N,"Easy 30-40min","Easy 30-40min"],"Walking and mobility until 24 Apr."],
+["2027-04-26","taper2","Wk 19 · Olympia taper","none",["Easy 30min",N,"Easy 30min + strides",N,"Easy 20min",N,"RACE"],"Olympia assumed Sun 2 May. Confirm the date.","HYROX Olympia (doubles)"]
 ];
-var DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-weeks=weeks.concat(RUNS.map(function(p){var sc=SC[p[3]];return{ph:p[1],lbl:p[2],dt:p[0],note:p[5],days:DN.map(function(d,i){var run=p[4][i],mvs=[],lb=[];
-if(d==="Mon"&&sc.up){mvs=sc.up;lb.push("Upper");}if(d==="Tue"&&!run&&sc.lo){mvs=sc.lo;lb.push("Lower");}if(d==="Fri"&&sc.st){mvs=sc.st;lb.push("Stations");}if(d==="Sat"&&sc.po){mvs=sc.po;lb.push("Posterior");}
-if(run==="RACE")return{day:d,type:"race",t:"RACE DAY · "+p[6],mvs:[mv("Race",p[6],"","","finish time","time")]};
-if(run){var t=/Long/.test(run)?"long-run":/Tempo|Interval|Taper/.test(run)?"run-quality":"run-easy";if(mvs.length)t="combo";return{day:d,type:t,t:run+(lb.length?" + "+lb.join(" + "):""),mvs:mvs};}
-if(mvs.length)return{day:d,type:"strength",t:lb.join(" + "),mvs:mvs};return{day:d,type:"rest",t:"Rest",mvs:[]};})};}));
-PHASES=[{id:"all",l:"All",f:"fb-all"},{id:"deload",l:"Deload",f:"fb-deload"},{id:"phase1",l:"Base",f:"fb-phase1"},{id:"phase2",l:"Hyrox intro",f:"fb-phase2"},{id:"phase3",l:"Peak mileage",f:"fb-phase3"},{id:"phase4",l:"Sim block",f:"fb-phase4"},{id:"taper1",l:"Manchester taper",f:"fb-taper1"},{id:"recovery",l:"Recovery",f:"fb-recovery"},{id:"taper2",l:"Olympia taper",f:"fb-taper2"}];
-document.querySelector(".hdr h1").textContent="Marathon + Hyrox 2027";
-document.querySelector(".hdr .sub").textContent="Manchester 18 Apr · Olympia Hyrox 2 May (TBC) · Amsterdam 31 Oct";
-document.getElementById("raceList").innerHTML='<div class="rrow m"><div><span class="rn">Manchester Marathon</span><span class="rd">42.2k</span></div><span class="rdt">Sun 18 Apr</span></div><div class="rrow a"><div><span class="rn">HYROX Olympia (doubles)</span><span class="rd">A Race</span></div><span class="rdt">24 Apr to 2 May (TBC)</span></div><div class="rrow m"><div><span class="rn">Amsterdam Marathon</span><span class="rd">42.2k</span></div><span class="rdt">Sun 31 Oct</span></div>';
-}catch(e){var b=document.getElementById("err-banner");if(b){b.textContent="Plan 2027 error: "+e.message;b.style.display="block";}}
+var DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function dt(s){return new Date(s+"T00:00:00")}
+function dayDate(w,i){var d=dt(W[w][0]);d.setDate(d.getDate()+i);return d}
+function fmt(d){return d.getDate()+" "+MO[d.getMonth()]}
+function exs(w,i){
+  var l=LV[W[w][3]],run=W[w][4][i],k=N;
+  if(i===0&&l.u)k="up";else if(i===1&&!run&&l.l)k="lo";else if(i===4&&l.s)k="st";else if(i===5&&l.p)k="po";
+  if(!k)return[];
+  return T[k].map(function(s){var p=s.split("|");return{n:p[0],r:p[1],k:p[2],s:l.n}});
+}
+function info(w,i){
+  var run=W[w][4][i],e=exs(w,i),lab={0:"Upper",1:"Lower",4:"Stations",5:"Posterior"}[i];
+  if(run==="RACE")return{t:"RACE DAY · "+W[w][6],c:"t-race",e:[{n:W[w][6],r:"finish time",k:"t",s:0}]};
+  if(run){var c=/Long/.test(run)?"t-long-run":/Tempo|Interval|Taper/.test(run)?"t-run-quality":"t-run-easy";
+    return{t:run+(e.length?" + "+lab:""),c:e.length?"t-combo":c,e:e,run:run};}
+  if(e.length)return{t:lab,c:"t-strength",e:e};
+  return{t:"Rest",c:"",e:[]};
+}
+function key(w,i){return"hx27_w"+w+"d"+i}
+function body(w,i){
+  var d=info(w,i),s=ld(key(w,i)),c=s.c||{},v=s.w||{},r=s.r||{},h="";
+  if(d.run)h+=row(w,i,"run",d.run,"Runna plan",c,v,r,"b");
+  d.e.forEach(function(x,j){h+=row(w,i,j,x.n,x.s?x.s+" x "+x.r:x.r,c,v,r,x.k)});
+  return h||'<div class="es" style="padding:12px 0">Rest day. Recovery is part of the training.</div>';
+}
+function row(w,i,j,n,sub,c,v,r,k){
+  var on=c[j],h='<div class="ex"><button class="ck'+(on?" on":"")+'" onclick="tick('+w+','+i+',\''+j+'\')">'+(on?"✓":"")+'</button>';
+  h+='<div class="ei"><div class="en'+(on?" x":"")+'">'+esc(n)+'</div><div class="es">'+esc(sub)+'</div></div>';
+  if(k==="w")h+='<input class="in" type="number" inputmode="decimal" placeholder="kg" value="'+esc(v[j]||"")+'" onchange="val('+w+','+i+',\''+j+'\',\'w\',this.value)"><span class="u">x</span><input class="in" style="width:42px" type="number" inputmode="numeric" placeholder="reps" value="'+esc(r[j]||"")+'" onchange="val('+w+','+i+',\''+j+'\',\'r\',this.value)">';
+  if(k==="t")h+='<input class="in" style="width:70px" placeholder="h:mm" value="'+esc(v[j]||"")+'" onchange="val('+w+','+i+',\''+j+'\',\'w\',this.value)">';
+  return h+"</div>";
+}
+function tick(w,i,j){var s=ld(key(w,i));s.c=s.c||{};s.c[j]=!s.c[j];sv(key(w,i),s);refresh()}
+function val(w,i,j,f,x){var s=ld(key(w,i));s[f]=s[f]||{};s[f][j]=x;sv(key(w,i),s)}
+function prog(w){
+  var t=0,n=0;
+  for(var i=0;i<7;i++){var d=info(w,i),c=ld(key(w,i)).c||{};
+    if(d.run){t++;if(c.run)n++}
+    d.e.forEach(function(x,j){t++;if(c[j])n++})}
+  return t?n+"/"+t+" ticked":"Rest week";
+}
+var openW={},openD={},cur="cal",selDate=null;
+function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+function curWeek(){var t=today(),k=0;for(var w=0;w<W.length;w++){if(dt(W[w][0])<=t)k=w}return k}
+function renderCal(){
+  var h="",cw=curWeek(),t=today();
+  W.forEach(function(wk,w){
+    var past=dayDate(w,6)<t,op=openW[w]===undefined?w===cw:openW[w];
+    h+='<div class="wk ph-'+wk[1]+(op?" open":"")+(past?" past":"")+'"><div class="wh" onclick="tw('+w+')"><div class="wl">'+esc(wk[2])+'</div><div class="wd">'+fmt(dayDate(w,0))+" - "+fmt(dayDate(w,6))+'</div>'+(wk[5]?'<div class="wn">'+esc(wk[5])+'</div>':"")+'<div class="wp">'+prog(w)+'</div></div><div class="days">';
+    for(var i=0;i<7;i++){var d=info(w,i),id=w+"_"+i,o=openD[id];
+      h+='<div class="d '+d.c+(o?" open":"")+'"><div class="dh" onclick="td(\''+id+'\')"><div class="dd"></div><div><div class="dl">'+DN[i]+" "+fmt(dayDate(w,i))+'</div><div class="dt">'+esc(d.t)+'</div></div><div class="dx">'+(o?"▲":"▼")+'</div></div><div class="db">'+(o?body(w,i):"")+'</div></div>';}
+    h+="</div></div>";
+  });
+  document.getElementById("weeks").innerHTML=h;
+}
+function renderToday(){
+  var d=selDate||today(),w=-1,i=0;
+  for(var k=0;k<W.length;k++){var s=dt(W[k][0]),diff=Math.round((d-s)/864e5);if(diff>=0&&diff<7){w=k;i=diff}}
+  var nav='<div class="nav"><button class="nb" onclick="shift(-1)">‹</button><div class="nd">'+DN[(d.getDay()+6)%7]+" "+fmt(d)+" "+d.getFullYear()+'</div><button class="nb" onclick="shift(1)">›</button></div>';
+  if(w<0){document.getElementById("todbody").innerHTML=nav+'<div class="empty">No session planned for this date.</div>';return}
+  var x=info(w,i);
+  document.getElementById("todbody").innerHTML=nav+'<div class="tt">'+esc(x.t)+'</div><div class="ts">'+esc(W[w][2])+'</div><div class="card">'+body(w,i)+'</div>';
+}
+function shift(n){var d=selDate?new Date(selDate):today();d.setDate(d.getDate()+n);selDate=d;renderToday()}
+function tw(w){openW[w]=!(openW[w]===undefined?w===curWeek():openW[w]);renderCal()}
+function td(id){openD[id]=!openD[id];renderCal()}
+function refresh(){if(cur==="cal")renderCal();else renderToday()}
+function tab(t){cur=t;document.getElementById("cal").style.display=t==="cal"?"":"none";document.getElementById("tod").style.display=t==="tod"?"":"none";
+  document.getElementById("tCal").classList.toggle("on",t==="cal");document.getElementById("tTod").classList.toggle("on",t==="tod");
+  if(t==="tod"){selDate=null;renderToday()}else renderCal()}
+renderCal();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}
 </script>
+</body>
+</html>
