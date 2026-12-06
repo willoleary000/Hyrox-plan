@@ -79,6 +79,7 @@ input[type=number]{-moz-appearance:textfield}
 .wcard.collapsed .wchev{transform:rotate(-90deg)}
 .wcard.past{opacity:.35;filter:grayscale(.5)}
 .wcard.current-week{border-width:2px}
+.wcard.hidepast{display:none}
 .days{padding:10px;display:flex;flex-direction:column;gap:7px;background:#111111}
 .dcard{border-radius:10px;border:1px solid;overflow:hidden}
 .dcard.alldone{border-color:#14b8a6 !important;background:#0d1f1c !important}
@@ -476,14 +477,11 @@ window.onerror=function(msg,src,line){
 <div class="sect">
   <button class="tbtn" id="raceToggle">Show race calendar</button>
   <div class="races" id="raceList" style="display:none">
-    <div class="rrow b"><div><span class="rn">Brands Hatch 10k</span><span class="rd">10k</span></div><span class="rdt">Fri 3 Jul</span></div>
-    <div class="rrow b"><div><span class="rn">Saucony London 10k</span><span class="rd">10k</span></div><span class="rdt">Sun 12 Jul</span></div>
-    <div class="rrow b"><div><span class="rn">The Big Half</span><span class="rd">21.1k</span></div><span class="rdt">Sun 6 Sep</span></div>
-    <div class="rrow m"><div><span class="rn">Dublin Marathon</span><span class="rd">42.2k</span></div><span class="rdt">Sun 26 Oct</span></div>
-    <div class="rrow a"><div><span class="rn">HYROX</span><span class="rd">A Race</span></div><span class="rdt">Sat 5 Dec</span></div>
-    <div class="rrow m"><div><span class="rn">Manchester Marathon</span><span class="rd">42.2k</span></div><span class="rdt">Sun 18 Apr 2027</span></div>
-    <div class="rrow a"><div><span class="rn">HYROX Olympia (doubles)</span><span class="rd">A Race</span></div><span class="rdt">24 Apr - 2 May 2027 (TBC)</span></div>
-    <div class="rrow m"><div><span class="rn">Amsterdam Marathon</span><span class="rd">42.2k</span></div><span class="rdt">Sun 31 Oct 2027</span></div>
+    <div class="rrow b" data-date="2027-02-28"><div><span class="rn">Brighton Half Marathon</span><span class="rd">21.1k</span></div><span class="rdt">Sun 28 Feb 2027</span></div>
+    <div class="rrow m" data-date="2027-04-18"><div><span class="rn">Manchester Marathon</span><span class="rd">42.2k</span></div><span class="rdt">Sun 18 Apr 2027</span></div>
+    <div class="rrow a" data-date="2027-05-02"><div><span class="rn">HYROX Olympia (doubles)</span><span class="rd">A Race</span></div><span class="rdt">24 Apr - 2 May 2027 (TBC)</span></div>
+    <div class="rrow a" data-date="2027-05-29"><div><span class="rn">HYROX Cardiff (Open singles)</span><span class="rd">A Race</span></div><span class="rdt">20 - 29 May 2027 (TBC)</span></div>
+    <div class="rrow m" data-date="2027-10-31"><div><span class="rn">Amsterdam Marathon</span><span class="rd">42.2k</span></div><span class="rdt">Sun 31 Oct 2027</span></div>
   </div>
 </div>
 <div class="frow" id="filters"></div>
@@ -787,7 +785,7 @@ function buildWeek(week,wi){
     var prevPast=prevRange&&prevRange.end<today;
     if(wi===0||prevPast)isCurrent=true;
   }
-  var extraClass=isPast?" past":isCurrent?" current-week":"";
+  var extraClass=isPast?" past hidepast":isCurrent?" current-week":"";
   var collapsed=isCurrent?"":" collapsed";
   var html='<div class="wcard ph-'+esc(week.ph)+collapsed+extraClass+'" id="'+wid+'" data-phase="'+esc(week.ph)+'">';
   html+='<div class="whdr" onclick="toggleWeek(\''+wid+'\')">';
@@ -873,7 +871,7 @@ function setPhase(ph){
   activePhase=ph;
   document.querySelectorAll(".fbtn").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-id")===ph);});
   var visible=0;
-  document.querySelectorAll(".wcard").forEach(function(c){var show=ph==="all"||c.getAttribute("data-phase")===ph;c.classList.toggle("hidden",!show);if(show)visible++;});
+  document.querySelectorAll(".wcard").forEach(function(c){var show=ph==="all"||c.getAttribute("data-phase")===ph;c.classList.toggle("hidden",!show);if(show&&!c.classList.contains("hidepast"))visible++;});
   document.getElementById("wcount").textContent=visible+" week"+(visible!==1?"s":"")+" \u00b7 Progress saves automatically";
 }
 function switchTab(tab){
@@ -1059,7 +1057,8 @@ var weeks=[
   build("peak27","Runna Wk 7 · Peak Mileage",std,{n:3,r:4},"No Saturday session - protects the 28 km long run.");
   build("deload","Runna Wk 8 · Deload",alt,{n:2,r:3},"Deload. Light lifting. Runna has a Tuesday run this week.");
   build("peak27","Runna Wk 9 · Peak Mileage",std,{n:3,r:4},"No Saturday session - 30 km long run.");
-  build("peak27","Runna Wk 10 · Peak Mileage",std,{n:3,r:4});
+  var w10=std({n:3});w10[4]=rest("Fri","Rest - race Sunday");w10[6]=D("Sun","race","BRIGHTON HALF MARATHON",[mv("Race","Brighton Half Marathon","21.1k","","finish time hh:mm:ss","time")]);
+  add("peak27","Runna Wk 10 · Brighton Half","Brighton Half Marathon Sun 28 Feb (9:30 start) replaces Runna's 24 km long run. Friday stations dropped. Ease the Tue lower session after if legs are sore.",w10);
   build("peak27","Runna Wk 11 · Peak Mileage",std,{n:3,r:4},"No Saturday session - 32 km long run.");
   build("phase4","Runna Wk 12 · Hyrox Sim",alt,{n:4,sim:1,post:1},"Hyrox simulation replaces Friday's easy run. Runna has a Tuesday run this week.");
   build("phase4","Runna Wk 13 · Hyrox Block",std,{n:4,r:3},"Longest run of the block (34 km). No Saturday session.");
@@ -1078,14 +1077,22 @@ var weeks=[
      D("Thu","erg","Station Walkthrough (Doubles)",STATION_HT),D("Fri","run-easy","Shakeout Run 20 min (manual)",[]),rest("Sat","Rest - travel, check-in, agree splits with partner"),
      D("Sun","race","HYROX OLYMPIA - Doubles",[mv("Race","HYROX Olympia Doubles","","","finish time","time")])]);
 
-  // After Olympia: recovery, then a strength block until the Amsterdam build starts (assumed Mon 5 Jul)
+  // After Olympia: rest, then Cardiff Open (single) build. Cardiff window 20-29 May; race day assumed Sat 29 May.
   add("recovery","Recovery - Post-Olympia","Complete rest. Walking only.",allRest());
-  add("recovery","Recovery - Reintroduction","Bodyweight only. Gentle return.",recBW());
-  var SB=[[4,4],[4,4],[4,4],[3,3],[4,4],[4,4],[3,3]];
+  add("phase4","Cardiff Build - Wk 1","Solo Open means all 8 stations yourself, so station volume matters more than for doubles. No Runna plan now: keep easy aerobic running at 25-35 km/wk.",strBlock({n:3,r:4}));
+  add("phase4","Cardiff Build - Wk 2","Last hard week. Solo Hyrox simulation on Thursday, then ease off.",
+    [D("Mon","strength","Upper Push + Pull",UP(3)),D("Tue","strength","Lower Strength",LO(3)),D("Wed","strength","Core + Mobility",CORE()),
+     D("Thu","erg","Hyrox Simulation - Solo (all 8 stations)",SIM()),rest("Fri"),rest("Sat"),rest("Sun")]);
+  add("taper2","Hyrox Taper - Cardiff Week","Light only. Race day assumed Sat 29 May (latest day of the 20-29 May window). Move it with the swap button once your slot is known.",
+    [D("Mon","strength","Lower Activation",SQUAT_RW),D("Tue","strength","Lower Hinge Activation",HINGE_RW),rest("Wed"),D("Thu","erg","Station Shakeout",STATION_HT),
+     rest("Fri","Rest - kit check, race prep"),D("Sat","race","HYROX CARDIFF - Open Singles",[mv("Race","HYROX Cardiff Men Open","","","finish time","time")]),rest("Sun")]);
+  add("recovery","Recovery - Post-Cardiff","Complete rest. Walking only.",allRest());
+  // Strength block until the Amsterdam build starts (assumed Mon 5 Jul)
+  var SB=[[4,4],[4,4],[3,3],[3,3]];
   SB.forEach(function(x,i){
-    var dl=(i===3);
+    var dl=(i===2);
     build(dl?"deload":"str27","Strength Block - Wk "+(i+1)+(dl?" · Deload":""),strBlock,{n:x[0],r:x[1]},
-      i===0?"No Runna plan until the Amsterdam build. Keep easy aerobic running at 25-35 km/wk.":(i===6?"Last week before the Amsterdam build starts.":""));
+      i===0?"No Runna plan until the Amsterdam build. Keep easy aerobic running at 25-35 km/wk.":(i===3?"Last week before the Amsterdam build starts.":""));
   });
 
   // Amsterdam block: 17 weeks, assumed Runna start Mon 5 Jul 2027 (race Sun 31 Oct). Adjust if your plan starts on another date.
@@ -1884,14 +1891,18 @@ function initApp(){
   if(initApp._done)return;initApp._done=true;
   loadTheme();loadRunnaData();updateRunnaStatus();checkAndScheduleReminder();
   var frow=document.getElementById("filters");
+  var _t0=new Date();_t0.setHours(0,0,0,0);
+  function phaseIsPast(id){var any=false;for(var i=0;i<weeks.length;i++){if(weeks[i].ph!==id)continue;any=true;var r=parseWeekDates(weeks[i].dt);if(!r||r.end>=_t0)return false;}return any;}
+  document.querySelectorAll("#raceList .rrow").forEach(function(r){var ds=r.getAttribute("data-date");if(ds&&localDate(ds)<_t0)r.parentNode.removeChild(r);});
   PHASES.forEach(function(p){
+    if(p.id!=="all"&&phaseIsPast(p.id))return;
     var btn=document.createElement("button");btn.className="fbtn "+p.f+(p.id==="all"?" on":"");
     btn.setAttribute("data-id",p.id);btn.textContent=p.l;btn.onclick=function(){setPhase(p.id);};
     frow.appendChild(btn);
   });
   var html="";weeks.forEach(function(week,wi){html+=buildWeek(week,wi);});
   document.getElementById("weeks").innerHTML=html||'<div style="padding:40px;text-align:center;color:#52525b">Programme coming soon</div>';
-  document.getElementById("wcount").textContent=weeks.length+" weeks \u00b7 Progress saves automatically";
+  document.getElementById("wcount").textContent=document.querySelectorAll(".wcard:not(.hidepast)").length+" weeks \u00b7 Progress saves automatically";
   document.addEventListener("visibilitychange",function(){if(document.hidden&&ghDirty&&ghToken()){clearTimeout(ghSaveTimer);autoSaveToGitHub();}});
   setInterval(function(){if(ghDirty&&ghToken())autoSaveToGitHub();},300000);
   document.getElementById("raceToggle").onclick=function(){
