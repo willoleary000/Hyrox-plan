@@ -1031,7 +1031,7 @@ var weeks=[
   function add(ph,lbl,note,days){weeks.push({ph:ph,lbl:lbl,dt:rng(cur),note:note||"",days:days});cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+7);}
   function sh(n){return Math.max(2,n-1);}
   function UP(n){return [s("Jammer Press - both arms (heavy)",n+"x6"),bw("Pull-ups (weighted if able)",n+"xAMRAP"),s("Bench Press or DB Bench",sh(n)+"x8"),s("Single Arm DB Row",sh(n)+"x10/side"),er("Ski Erg - 250m hard",n+"x250m"),s("Landmine Rotation",sh(n)+"x10/side")];}
-  function LO(n){return [s("Back Squat",n+"x5"),s("Jammer Press - alternating",n+"x8/arm"),s("Bulgarian Split Squat",sh(n)+"x8/side"),s("Romanian Deadlift",sh(n)+"x8"),bw("Nordic Hamstring Curl",sh(n)+"x6"),bw("Hanging Leg Raise",sh(n)+"x10")];}
+  function LO(n){return [s("Back Squat",n+"x5"),s("Romanian Deadlift",n+"x8"),s("Bulgarian Split Squat",sh(n)+"x8/side"),bw("Nordic Hamstring Curl",sh(n)+"x6"),s("Jammer Press - alternating",n+"x8/arm"),bw("Hanging Leg Raise",sh(n)+"x10")];}
   function PO(n){return [s("Romanian Deadlift",n+"x8"),s("Trap Bar Deadlift",sh(n)+"x5"),s("Single Leg RDL",sh(n)+"x8/side"),s("Hip Thrust",sh(n)+"x10"),bw("Nordic Hamstring Curl",sh(n)+"x6"),bw("Side Plank with Hip Raise",sh(n)+"x10/side")];}
   function ST(r,kg){return [stk("Jammer Press Drive (sled push sub)",r+"x20m",""),stk("Sled Pull",r+"x20m",""),stk("Sandbag Lunges",r+"x20m",20),cond("Burpee Broad Jumps",r+"x10"),er("Row Erg",r+"x500m"),sta("Farmers Carry",r+"x40m",kg||24)];}
   function SKA(v){var k=v-1,ws=[2,3,4,5][k],wr=[12,15,15,15][k],bs=[2,3,4,5][k],br=[6,8,10,10][k],ls=[2,3,4,4][k],lm=[20,20,20,25][k],cr=[1,2,3,4][k];
@@ -1044,30 +1044,23 @@ var weeks=[
   function SIM(){return [mv("Simulation","Hyrox sim - 8 x 1km run + 8 stations","","","finish time hh:mm:ss","time"),mv("Simulation","Sled Push split","","","time mm:ss","time"),mv("Simulation","Burpee Broad Jumps split","","","time mm:ss","time"),mv("Simulation","Sandbag Lunges split","","","time mm:ss","time"),mv("Simulation","Wall Balls split","","","time mm:ss","time"),mv("Simulation","Slowest compromised 1km run","","","time mm:ss","time")];}
   function rest(d,t){return R(d,t||"Rest Day");}
   function lt(t,n){return n<=2?t+" - Light":t;}
-  function fri(o,ft){return o.sim?D("Fri","erg","Hyrox Simulation",SIM()):o.b?D("Fri","erg",lt("Hyrox Skills B - Race Pace",o.b),SKB(o.b)):rest("Fri",ft);}
-  function wed(o){return o.a?D("Wed","erg",lt("Hyrox Skills A - Strength + Technique",o.a),SKA(o.a)):rest("Wed");}
+  function wedB(o){return o.sim?D("Wed","erg","Hyrox Simulation",SIM()):o.b?D("Wed","erg",lt("Hyrox Skills B - Race Pace",o.b),SKB(o.b)):rest("Wed");}
+  function tueA(o){return o.a?D("Tue","erg",lt("Hyrox Skills A - Strength + Technique",o.a),SKA(o.a)):rest("Tue");}
   function std(o){return [
-    D("Mon","strength",lt("Upper Push + Pull",o.n),UP(o.n)),
-    D("Tue","strength",lt("Lower Strength",o.n),LO(o.n)),
-    wed(o),
-    D("Thu","strength","Core + Mobility (after Runna run)",CORE()),
-    fri(o),
-    o.post?D("Sat","strength",lt("Posterior Chain",o.n),PO(o.n)):rest("Sat"),
-    rest("Sun")];}
-  function alt(o){return [
     D("Mon","strength",lt("Lower Strength",o.n),LO(o.n)),
-    D("Tue","strength",lt("Upper Push + Pull (after Runna run)",o.n),UP(o.n)),
-    wed(o),
-    D("Thu","strength","Core + Mobility (after Runna run)",CORE()),
-    fri(o),
-    o.post?D("Sat","strength",lt("Posterior Chain",o.n),PO(o.n)):rest("Sat"),
+    tueA(o),
+    wedB(o),
+    D("Thu","strength",lt("Upper Push + Pull",o.n),UP(o.n)),
+    D("Fri","strength","Core + Mobility",CORE()),
+    rest("Sat"),
     rest("Sun")];}
+  var alt=std;
   function strBlock(o){return [
-    D("Mon","strength","Upper Push + Pull",UP(o.n)),
-    D("Tue","strength","Lower Strength",LO(o.n)),
-    D("Wed","erg","Hyrox Skills A - Strength + Technique",SKA(o.a)),
-    D("Thu","erg","Hyrox Skills B - Race Pace",SKB(o.b)),
-    D("Fri","strength","Posterior Chain",PO(o.n)),
+    D("Mon","strength","Lower Strength",LO(o.n)),
+    D("Tue","erg","Hyrox Skills A - Strength + Technique",SKA(o.a)),
+    D("Wed","erg","Hyrox Skills B - Race Pace",SKB(o.b)),
+    D("Thu","strength","Upper Push + Pull",UP(o.n)),
+    D("Fri","strength","Core + Mobility",CORE()),
     rest("Sat"),rest("Sun")];}
   function allRest(last){return [rest("Mon"),rest("Tue"),rest("Wed"),rest("Thu"),rest("Fri"),rest("Sat"),rest("Sun",last||"Rest")];}
   function recBW(){return [D("Mon","strength","Lower Squat - BW",SQUAT_REC1),D("Tue","strength","Lower Hinge - BW",HINGE_REC1),rest("Wed","Easy Walk or Rest"),rest("Thu","Rest"),rest("Fri","Rest"),D("Sat","strength","Upper Push + Pull - BW",UPPER_REC1),rest("Sun")];}
@@ -1078,21 +1071,21 @@ var weeks=[
   add("recovery","Recovery - Pre-Runna Reset","Bodyweight only. Runna starts Mon 21 Dec.",recBW());
 
   // Runna Manchester block (Runna Wk 1-17). Runs come from the Runna sync; S&C is placed around them.
-  build("base27","Runna Wk 1 · Base",std,{n:3,a:2,b:2,post:1},"Lift at 60-70% load. Runs come from Runna.");
-  build("base27","Runna Wk 2 · Base",std,{n:3,a:2,b:2,post:1});
-  build("base27","Runna Wk 3 · Base",std,{n:3,a:3,b:2,post:1});
-  build("base27","Runna Wk 4 · Base",alt,{n:3,a:3,b:2,post:1},"Runna has a Tuesday run this week, so lower moves to Monday and upper to Wednesday.");
-  build("intro27","Runna Wk 5 · Hyrox Intro",std,{n:3,a:3,b:3,post:1},"Stations start on Friday.");
-  build("intro27","Runna Wk 6 · Hyrox Intro",std,{n:3,a:3,b:3,post:1});
-  build("peak27","Runna Wk 7 · Peak Mileage",std,{n:3,a:3,b:2},"No Saturday session - protects the 28 km long run.");
+  build("base27","Runna Wk 1 · Base",std,{n:3,a:2,b:2},"Lift at 60-70% load. Runs come from Runna.");
+  build("base27","Runna Wk 2 · Base",std,{n:3,a:2,b:2});
+  build("base27","Runna Wk 3 · Base",std,{n:3,a:3,b:2});
+  build("base27","Runna Wk 4 · Base",alt,{n:3,a:3,b:2},"Runna has a Tuesday run this week. The Tuesday session is done after the run.");
+  build("intro27","Runna Wk 5 · Hyrox Intro",std,{n:3,a:3,b:3},"Skills B (race pace) starts building.");
+  build("intro27","Runna Wk 6 · Hyrox Intro",std,{n:3,a:3,b:3});
+  build("peak27","Runna Wk 7 · Peak Mileage",std,{n:3,a:3,b:2},"Lower body is Mon/Tue only, so legs are fresh for the long run.");
   build("deload","Runna Wk 8 · Deload",alt,{n:2,a:2,b:1},"Deload. Light lifting. Runna has a Tuesday run this week.");
-  build("peak27","Runna Wk 9 · Peak Mileage",std,{n:3,a:2,b:2},"No Saturday session - 30 km long run.");
+  build("peak27","Runna Wk 9 · Peak Mileage",std,{n:3,a:2,b:2},"");
   var w10=std({n:3,a:2});w10[4]=rest("Fri","Rest - race Sunday");w10[6]=D("Sun","race","BRIGHTON HALF MARATHON",[mv("Race","Brighton Half Marathon","21.1k","","finish time hh:mm:ss","time")]);
-  add("peak27","Runna Wk 10 · Brighton Half","Brighton Half Marathon Sun 28 Feb (9:30 start) replaces Runna's 24 km long run. Friday stations dropped. Ease the Tue lower session after if legs are sore.",w10);
-  build("peak27","Runna Wk 11 · Peak Mileage",std,{n:3,a:2,b:2},"No Saturday session - 32 km long run.");
-  build("phase4","Runna Wk 12 · Hyrox Sim",alt,{n:4,a:3,sim:1,post:1},"Hyrox simulation replaces Friday's easy run. Runna has a Tuesday run this week.");
-  build("phase4","Runna Wk 13 · Hyrox Block",std,{n:4,a:2,b:2},"Longest run of the block (34 km). No Saturday session.");
-  build("phase4","Runna Wk 14 · Hyrox Sim",std,{n:4,a:2,sim:1},"Last Hyrox simulation. Replaces Friday's easy run.");
+  add("peak27","Runna Wk 10 · Brighton Half","Brighton Half Marathon Sun 28 Feb (9:30 start) replaces Runna's 24 km long run. Wednesday Skills B dropped. Ease the Tue lower session after if legs are sore.",w10);
+  build("peak27","Runna Wk 11 · Peak Mileage",std,{n:3,a:2,b:2},"");
+  build("phase4","Runna Wk 12 · Hyrox Sim",alt,{n:4,a:3,sim:1},"Hyrox simulation replaces Wednesday's Runna run (skip it). Runna has a Tuesday run this week.");
+  build("phase4","Runna Wk 13 · Hyrox Block",std,{n:4,a:2,b:2},"Longest run of the block (34 km).");
+  build("phase4","Runna Wk 14 · Hyrox Sim",std,{n:4,a:2,sim:1},"Last Hyrox simulation. Replaces Wednesday's Runna run (skip it).");
   build("taper1","Runna Wk 15 · Manchester Taper",std,{n:2,a:1,b:1},"Cut lifting volume.");
   build("taper1","Runna Wk 16 · Manchester Taper",alt,{n:2,a:1,b:1},"Runna has a Tuesday run this week.");
   add("taper1","Runna Wk 17 · Manchester Race Week","Activation only on Monday. Race Sunday 18 Apr.",
@@ -1103,18 +1096,18 @@ var weeks=[
   add("recovery","Recovery - Post-Manchester","Walking and mobility until Fri. Easy runs only from Sat (not in Runna). Olympia is 2 weeks away.",
     [rest("Mon"),rest("Tue"),rest("Wed"),rest("Thu"),rest("Fri"),D("Sat","run-easy","Easy Run 30-40 min (manual)",[]),D("Sun","run-easy","Easy Run 30-40 min (manual)",[])]);
   add("taper2","Hyrox Taper - Olympia Week","Light only. Date assumed Sun 2 May (latest day of the 24 Apr - 2 May window). Move the race day with the swap button once confirmed.",
-    [D("Mon","strength","Upper Push + Pull - Light",UP(2)),D("Tue","strength","Lower Strength - Light",LO(2)),D("Wed","erg","Hyrox Skills A - Light (after easy run 30 min + strides)",SKA(1)),
-     D("Thu","erg","Hyrox Skills B - Sharpener (agree station splits with partner)",SKB(1)),D("Fri","run-easy","Shakeout Run 20 min (manual)",[]),rest("Sat","Rest - travel, check-in, agree splits with partner"),
+    [D("Mon","strength","Lower Strength - Light",LO(2)),D("Tue","erg","Hyrox Skills A - Light",SKA(1)),D("Wed","erg","Hyrox Skills B - Sharpener (agree station splits with partner)",SKB(1)),
+     D("Thu","strength","Upper Push + Pull - Light",UP(2)),D("Fri","run-easy","Shakeout Run 20 min (manual)",[]),rest("Sat","Rest - travel, check-in, agree splits with partner"),
      D("Sun","race","HYROX OLYMPIA - Doubles",[mv("Race","HYROX Olympia Doubles","","","finish time","time")])]);
 
   // After Olympia: rest, then Cardiff Open (single) build. Cardiff window 20-29 May; race day assumed Sat 29 May.
   add("recovery","Recovery - Post-Olympia","Complete rest. Walking only.",allRest());
   add("phase4","Cardiff Build - Wk 1","Solo Open means all 8 stations yourself, so station volume matters more than for doubles. No Runna plan now: keep easy aerobic running at 25-35 km/wk.",strBlock({n:3,a:3,b:3}));
-  add("phase4","Cardiff Build - Wk 2","Last hard week. Solo Hyrox simulation on Thursday, then ease off.",
-    [D("Mon","strength","Upper Push + Pull",UP(3)),D("Tue","strength","Lower Strength",LO(3)),D("Wed","erg","Hyrox Skills A - Strength + Technique",SKA(3)),
-     D("Thu","erg","Hyrox Simulation - Solo (all 8 stations)",SIM()),rest("Fri"),rest("Sat"),rest("Sun")]);
+  add("phase4","Cardiff Build - Wk 2","Last hard week. Solo Hyrox simulation on Wednesday, then ease off.",
+    [D("Mon","strength","Lower Strength",LO(3)),D("Tue","erg","Hyrox Skills A - Strength + Technique",SKA(3)),D("Wed","erg","Hyrox Simulation - Solo (all 8 stations)",SIM()),
+     D("Thu","strength","Upper Push + Pull - Light",UP(2)),D("Fri","strength","Core + Mobility",CORE()),rest("Sat"),rest("Sun")]);
   add("taper2","Hyrox Taper - Cardiff Week","Light only. Race day assumed Sat 29 May (latest day of the 20-29 May window). Move it with the swap button once your slot is known.",
-    [D("Mon","strength","Lower Activation",SQUAT_RW),D("Tue","erg","Hyrox Skills A - Light",SKA(1)),rest("Wed"),D("Thu","erg","Hyrox Skills B - Sharpener",SKB(1)),
+    [D("Mon","strength","Lower Activation",SQUAT_RW),D("Tue","erg","Hyrox Skills A - Light",SKA(1)),D("Wed","erg","Hyrox Skills B - Sharpener",SKB(1)),rest("Thu"),
      rest("Fri","Rest - kit check, race prep"),D("Sat","race","HYROX CARDIFF - Open Singles",[mv("Race","HYROX Cardiff Men Open","","","finish time","time")]),rest("Sun")]);
   add("recovery","Recovery - Post-Cardiff","Complete rest. Walking only.",allRest());
   // Strength block until the Amsterdam build starts (assumed Mon 5 Jul)
@@ -1127,15 +1120,15 @@ var weeks=[
 
   // Amsterdam block: 17 weeks, assumed Runna start Mon 5 Jul 2027 (race Sun 31 Oct). Adjust if your plan starts on another date.
   var AM=[
-    ["amst27","Amsterdam Wk 1 · Base",std,{n:3,a:3,b:3,post:1},"Assumes a 17-week Runna plan from 5 Jul. Swap sessions with the arrows if a run lands on a lift day."],
-    ["amst27","Amsterdam Wk 2 · Base",std,{n:3,a:3,b:3,post:1}],
-    ["amst27","Amsterdam Wk 3 · Base",std,{n:3,a:3,b:3,post:1}],
-    ["amst27","Amsterdam Wk 4 · Base",std,{n:3,a:3,b:3,post:1}],
-    ["amst27","Amsterdam Wk 5 · Build",std,{n:4,a:3,b:2,post:1}],
-    ["amst27","Amsterdam Wk 6 · Build",std,{n:4,a:3,b:2,post:1}],
-    ["amst27","Amsterdam Wk 7 · Build",std,{n:4,a:3,b:2,post:1}],
-    ["deload","Amsterdam Wk 8 · Deload",std,{n:2,a:2,b:1,post:1},"Deload. Light lifting."],
-    ["amst27","Amsterdam Wk 9 · Peak Mileage",std,{n:3,a:2,b:1},"No Saturday session before long runs."],
+    ["amst27","Amsterdam Wk 1 · Base",std,{n:3,a:3,b:3},"Assumes a 17-week Runna plan from 5 Jul. Swap sessions with the arrows if a run lands on a lift day."],
+    ["amst27","Amsterdam Wk 2 · Base",std,{n:3,a:3,b:3}],
+    ["amst27","Amsterdam Wk 3 · Base",std,{n:3,a:3,b:3}],
+    ["amst27","Amsterdam Wk 4 · Base",std,{n:3,a:3,b:3}],
+    ["amst27","Amsterdam Wk 5 · Build",std,{n:4,a:3,b:2}],
+    ["amst27","Amsterdam Wk 6 · Build",std,{n:4,a:3,b:2}],
+    ["amst27","Amsterdam Wk 7 · Build",std,{n:4,a:3,b:2}],
+    ["deload","Amsterdam Wk 8 · Deload",std,{n:2,a:2,b:1},"Deload. Light lifting."],
+    ["amst27","Amsterdam Wk 9 · Peak Mileage",std,{n:3,a:2,b:1},""],
     ["amst27","Amsterdam Wk 10 · Peak Mileage",std,{n:3,a:2,b:1}],
     ["amst27","Amsterdam Wk 11 · Peak Mileage",std,{n:3,a:2,b:1}],
     ["amst27","Amsterdam Wk 12 · Peak Mileage",std,{n:3,a:2,b:1}],
