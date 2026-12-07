@@ -1223,6 +1223,12 @@ function parseIcalDate(str){
   if(!str)return null;str=str.replace(/^.*:/,"");
   return new Date(parseInt(str.slice(0,4),10),parseInt(str.slice(4,6),10)-1,parseInt(str.slice(6,8),10));
 }
+function runnaMerge(fresh){
+  var t0=new Date();t0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+  var have={};fresh.forEach(function(e){have[e["UID"]]=1;});
+  var keep=(RUNNA_EVENTS||[]).filter(function(e){if(!isPlanned(e)||have[e["UID"]])return false;var d=parseIcalDate(e["DTSTART"]);return d&&d<=t0;});
+  return fresh.concat(keep);
+}
 function isPlanned(ev){var u=(ev["UID"]||"");return u.indexOf("PLAN_WORKOUT")>=0&&!/COMPLET/i.test(u);}
 
 var STRAVA_ACTS=[];
@@ -1376,7 +1382,7 @@ function importFromUrl(){
       if(!text||text.indexOf("BEGIN:VCALENDAR")<0)throw new Error("not ical");
       var all=parseIcal(text);var planned=all.filter(isPlanned);
       if(!planned.length)throw new Error("no sessions");
-      RUNNA_EVENTS=planned;
+      planned=runnaMerge(planned);RUNNA_EVENTS=planned;
       try{localStorage.setItem("runna_events",JSON.stringify(planned));
         var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");meta.url=url;
         meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});meta.lastTs=Date.now();
@@ -1403,7 +1409,7 @@ function doSync(){
       if(!text||text.indexOf("BEGIN:VCALENDAR")<0)throw new Error("not ical");
       var all=parseIcal(text);var planned=all.filter(isPlanned);
       if(!planned.length)throw new Error("no sessions");
-      RUNNA_EVENTS=planned;
+      planned=runnaMerge(planned);RUNNA_EVENTS=planned;
       try{localStorage.setItem("runna_events",JSON.stringify(planned));
         var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");meta.url=url;
         meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});meta.lastTs=Date.now();
