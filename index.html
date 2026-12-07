@@ -1266,7 +1266,7 @@ function runnaMerge(fresh){
 }
 function isPlanned(ev){var u=(ev["UID"]||"");return !/COMPLET|ACTIVIT|DONE|LOGGED|CANCEL/i.test(u);}
 
-var DOSE_TABLE={"2026-12-07":[5,5,5],"2026-12-14":[5,5,5],"2026-12-21":[8,6,5],"2026-12-28":[10,7,5],"2027-01-04":[12,7,6],"2027-01-11":[15,8,8],"2027-01-18":[20,10,10],"2027-01-25":[25,14,13],"2027-02-01":[30,17,15],"2027-02-08":[20,10,10],"2027-02-15":[35,21,18],"2027-02-22":[25,14,13],"2027-03-01":[40,24,20],"2027-03-08":[50,28,25],"2027-03-15":[60,34,30],"2027-03-22":[70,38,35],"2027-03-29":[50,28,25],"2027-04-05":[40,21,20],"2027-04-12":[15,7,8],"2027-04-19":[0,0,0],"2027-04-26":[40,21,20],"2027-05-03":[10,7,5],"2027-05-10":[75,41,38],"2027-05-17":[100,55,50],"2027-05-24":[50,28,25],"2027-05-31":[0,0,0],"2027-06-07":[60,34,30],"2027-06-14":[80,45,40],"2027-06-21":[50,28,25],"2027-06-28":[100,55,50],"2027-07-05":[40,21,20],"2027-07-12":[40,21,20],"2027-07-19":[40,21,20],"2027-07-26":[40,21,20],"2027-08-02":[40,21,20],"2027-08-09":[40,21,20],"2027-08-16":[40,21,20],"2027-08-23":[40,21,20],"2027-08-30":[40,21,20],"2027-09-06":[40,21,20],"2027-09-13":[40,21,20],"2027-09-20":[40,21,20],"2027-09-27":[40,21,20],"2027-10-04":[40,21,20],"2027-10-11":[25,14,13],"2027-10-18":[25,14,13],"2027-10-25":[10,7,5],"2027-11-01":[0,0,0],"2027-11-08":[0,0,0]};
+var DOSE_TABLE={"2026-12-07":[5,5,5,10,15],"2026-12-14":[5,5,5,10,15],"2026-12-21":[8,6,5,15,25],"2026-12-28":[10,7,5,15,30],"2027-01-04":[12,7,6,20,35],"2027-01-11":[15,8,8,20,45],"2027-01-18":[20,10,10,25,60],"2027-01-25":[25,14,13,35,75],"2027-02-01":[30,17,15,40,90],"2027-02-08":[20,10,10,25,60],"2027-02-15":[35,21,18,45,105],"2027-02-22":[25,14,13,35,75],"2027-03-01":[40,24,20,50,120],"2027-03-08":[50,28,25,60,150],"2027-03-15":[60,34,30,75,180],"2027-03-22":[70,38,35,85,210],"2027-03-29":[50,28,25,60,150],"2027-04-05":[40,21,20,50,120],"2027-04-12":[15,7,8,20,45],"2027-04-19":[0,0,0,0,0],"2027-04-26":[40,21,20,50,120],"2027-05-03":[10,7,5,15,30],"2027-05-10":[75,41,38,90,225],"2027-05-17":[100,55,50,120,300],"2027-05-24":[50,28,25,60,150],"2027-05-31":[0,0,0,0,0],"2027-06-07":[60,34,30,75,180],"2027-06-14":[80,45,40,95,240],"2027-06-21":[50,28,25,60,150],"2027-06-28":[100,55,50,120,300],"2027-07-05":[40,21,20,50,120],"2027-07-12":[40,21,20,50,120],"2027-07-19":[40,21,20,50,120],"2027-07-26":[40,21,20,50,120],"2027-08-02":[40,21,20,50,120],"2027-08-09":[40,21,20,50,120],"2027-08-16":[40,21,20,50,120],"2027-08-23":[40,21,20,50,120],"2027-08-30":[40,21,20,50,120],"2027-09-06":[40,21,20,50,120],"2027-09-13":[40,21,20,50,120],"2027-09-20":[40,21,20,50,120],"2027-09-27":[40,21,20,50,120],"2027-10-04":[40,21,20,50,120],"2027-10-11":[25,14,13,35,75],"2027-10-18":[25,14,13,35,75],"2027-10-25":[10,7,5,15,30],"2027-11-01":[0,0,0,0,0],"2027-11-08":[0,0,0,0,0]};
 function doseMonKey(d){var m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return m.getFullYear()+"-"+pad2(m.getMonth()+1)+"-"+pad2(m.getDate());}
 function doseDayKey(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
 function doseFor(date){
@@ -1281,15 +1281,16 @@ function doseToggle(btn){
   try{localStorage.setItem("hx_dose_"+dk,JSON.stringify(st));}catch(e){}
   btn.classList.toggle("on",!!st[f]);btn.textContent=st[f]?"\u2713":"";
 }
+function doseFmtHang(s){if(s<60)return s+" s";var m=Math.floor(s/60),r=s%60;return m+" min"+(r?" "+r+" s":"");}
 function doseSection(date){
   var v=doseFor(date);if(!v)return "";var dk=doseDayKey(date);var st=doseState(dk);
   var pct=Math.round(((v[0]/100)+(v[1]/55)+(v[2]/50))/3*100);
-  var rows=[["w","Wall Balls (9 kg)",v[0]+" reps"],["b","Burpee Broad Jumps",v[1]+" reps"],["l","Sandbag Lunges (20 kg)",v[2]+" per side"]];
+  var rows=[["w","Wall Balls (9 kg)",v[0]+" reps"],["b","Burpee Broad Jumps",v[1]+" reps"],["l","Sandbag Lunges (20 kg)",v[2]+" per side"],["h","Dead Hang (total time)",doseFmtHang(v[3])],["f","Farmers Hold (2 x 28 kg)",doseFmtHang(v[4])]];
   var h='<div class="dose-section"><div class="dose-hdr"><span>Daily Dose</span><span>'+pct+'% of solo race</span></div>';
   rows.forEach(function(r){
     h+='<div class="dose-row"><button class="dose-chk'+(st[r[0]]?" on":"")+'" data-dk="'+dk+'" data-f="'+r[0]+'" onclick="event.stopPropagation();doseToggle(this)">'+(st[r[0]]?"\u2713":"")+'</button><div class="dose-name">'+r[1]+'</div><div class="dose-num">'+r[2]+'</div></div>';
   });
-  h+='<div class="dose-foot">Solo race: 100 wall balls, 80 m of burpee broad jumps (about 55 jumps), 100 m of lunges (about 50 per side). Spread it through the day in sets of 5 to 10. Lunges are with the 20 kg bag.</div></div>';
+  h+='<div class="dose-foot">Solo race: 100 wall balls, 80 m of burpee broad jumps (about 55 jumps), 100 m of lunges (about 50 per side). Spread it through the day in sets of 5 to 10. Lunges are with the 20 kg bag. Farmers hold: total time holding your two 28 kg kettlebells at your sides, in sets of 20 to 60 s (longer sets as you build). Race weight is 24 kg, so this is heavier than race day. Dead hang: add it up across the day in sets, bar or rings, to protect your grip for the sled pull and carries.</div></div>';
   return h;
 }
 function appendDoseCard(el,date){var h=doseSection(date);if(!h)return;var box=document.createElement("div");box.innerHTML=h;el.appendChild(box);}
