@@ -23,20 +23,15 @@ input[type=number]{-moz-appearance:textfield}
 .runna-bar-status{flex:1;font-size:.68rem;color:#71717a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .runna-bar-btn{font-size:.72rem;font-weight:700;padding:6px 14px;border-radius:8px;border:none;background:#f59e0b;color:#000;cursor:pointer;flex-shrink:0}
 .runna-bar-btn:disabled{background:#3d2e00;color:#71717a}
-.strava-bar{background:#1f0d06;border-bottom:1px solid #4a2010;padding:10px 16px;display:flex;align-items:center;gap:10px}
-.strava-bar-label{font-size:.72rem;color:#fc4c02;font-weight:700;flex-shrink:0}
-.strava-bar-status{flex:1;font-size:.68rem;color:#71717a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.strava-bar-btn{font-size:.72rem;font-weight:700;padding:6px 14px;border-radius:8px;border:none;background:#fc4c02;color:#fff;cursor:pointer;flex-shrink:0}
-.strava-bar-btn:disabled{background:#4a2010;color:#71717a}
-.strava-bar-setup{font-size:.72rem;color:#c2410c;background:none;border:none;cursor:pointer;padding:0 4px}
-body.light .strava-bar{background:#fff4ee;border-color:#fdba9b}
-.strava-section{margin-bottom:24px;margin-top:16px}
-.strava-sec-hdr{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:0 0 10px;border-bottom:1px solid #4a2010;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:#c2410c}
-.strava-dot{width:8px;height:8px;border-radius:50%;background:#fc4c02;flex-shrink:0}
-.strava-card{background:#111111;border:1px solid #292524;border-radius:14px;padding:12px 16px;margin-bottom:10px}
-.strava-card-title{font-size:.95rem;font-weight:700;color:#fed7aa}
-.strava-card-stats{font-size:.78rem;color:#a1a1aa;margin-top:4px;line-height:1.6}
-body.light .strava-card{background:#fff;border-color:#fdba9b}body.light .strava-card-title{color:#9a3412}
+.dose-section{margin:16px 0 24px;background:#0f1a14;border:1px solid #14532d;border-radius:14px;padding:12px 16px}
+.dose-hdr{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#4ade80;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.dose-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #14532d55}
+.dose-chk{width:26px;height:26px;border-radius:8px;border:2px solid #166534;background:none;color:#fff;font-size:.9rem;cursor:pointer;flex-shrink:0}
+.dose-chk.on{background:#16a34a;border-color:#16a34a}
+.dose-name{flex:1;font-size:.9rem;font-weight:600;color:#d1fae5}
+.dose-num{font-size:.95rem;font-weight:700;color:#4ade80}
+.dose-foot{font-size:.68rem;color:#71717a;margin-top:8px;line-height:1.5}
+body.light .dose-section{background:#f0fdf4;border-color:#bbf7d0}body.light .dose-name{color:#14532d}body.light .dose-hdr{color:#15803d}
 .runna-bar-setup{font-size:.72rem;color:#a16207;background:none;border:none;cursor:pointer;padding:0 4px}
 .hdr{background:#111111;padding:20px 16px 16px;border-bottom:1px solid #1f1f1f}
 .hdr h1{font-size:1.2rem;font-weight:700;color:#f4f4f5}
@@ -484,15 +479,9 @@ window.onerror=function(msg,src,line){
 
 <div class="runna-bar">
   <span class="runna-bar-label">&#127939; Runna</span>
-  <span class="runna-bar-status" id="runnaStatus">Tap Sync to connect your plan</span>
+  <span class="runna-bar-status" id="runnaStatus" onclick="runnaDiagShow()">Tap Sync to connect your plan</span>
   <button class="runna-bar-setup" onclick="openRunnaSetup()">&#9881;</button>
   <button class="runna-bar-btn" id="runnaSyncBtn" onclick="doSync()">Sync</button>
-</div>
-<div class="strava-bar">
-  <span class="strava-bar-label">&#9201; Strava</span>
-  <span class="strava-bar-status" id="stravaStatus">Not connected</span>
-  <button class="strava-bar-setup" id="stravaGear" onclick="stravaDisconnect()" style="display:none">&#9881;</button>
-  <button class="strava-bar-btn" id="stravaBtn" onclick="stravaPrimary()">Connect</button>
 </div>
 
 <div class="sect">
@@ -777,8 +766,8 @@ function buildDay(day,wi,di,week,isSwapped,posDay){
     runnaEvs.forEach(function(ev){if(typeof buildRunnaCard==="function")html+=buildRunnaCard(ev);});
     html+='</div>';
   }
-  html+=stravaSection(dayDate);
-  if(isRest&&!runnaEvs.length&&!(dayDate&&getStravaForDate(dayDate).length)){html+='<div style="text-align:center;padding:16px 0;color:#3f3f46;font-size:.8rem">&#128716; Rest Day</div>';}
+  html+=doseSection(dayDate);
+  if(isRest&&!runnaEvs.length&&!doseHas(dayDate)){html+='<div style="text-align:center;padding:16px 0;color:#3f3f46;font-size:.8rem">&#128716; Rest Day</div>';}
   if(typeof getExtraSessions==="function"){
     var extras=getExtraSessions(wi,di);
     extras.forEach(function(e){
@@ -1039,30 +1028,22 @@ var weeks=[
     return [s("Back Squat",n+"x5"),s("Romanian Deadlift",n+"x8"),s("Bulgarian Split Squat",sh(n)+"x8/side"),bw("Nordic Hamstring Curl",sh(n)+"x6"),s("Jammer Press - alternating",n+"x8/arm"),bw("Hanging Leg Raise",sh(n)+"x10")];}
   function PO(n){return [s("Romanian Deadlift",n+"x8"),s("Trap Bar Deadlift",sh(n)+"x5"),s("Single Leg RDL",sh(n)+"x8/side"),s("Hip Thrust",sh(n)+"x10"),bw("Nordic Hamstring Curl",sh(n)+"x6"),bw("Side Plank with Hip Raise",sh(n)+"x10/side")];}
   function ST(r,kg){return [stk("Jammer Press Drive (sled push sub)",r+"x20m",""),stk("Sled Pull",r+"x20m",""),stk("Sandbag Lunges",r+"x20m",20),cond("Burpee Broad Jumps",r+"x10"),er("Row Erg",r+"x500m"),sta("Farmers Carry",r+"x40m",kg||24)];}
-  function SKA(v){var k=v-1,ws=[2,3,4,5][k],wr=[12,15,15,15][k],bs=[2,3,4,5][k],br=[6,8,10,10][k],ls=[2,3,4,4][k],lm=[20,20,20,25][k],cr=[1,2,3,4][k],f=vi(0);
-    if(f===0)return [stk("Wall Balls - heavy ball (9 kg)",ws+"x"+wr,9),cond("Burpee Broad Jumps - technique, controlled",bs+"x"+br),stk("Sandbag Lunges - heavy bag",ls+"x"+lm+"m",25),
-      er("Compromised Run 400m - straight off the lunges",cr+"x400m"),s("DB Push Press",(v>2?4:3)+"x8"),bw("Copenhagen Plank","3x25s/side")];
-    if(f===1)return [stk("Wall Balls - pause 2s in bottom (9 kg)",ws+"x"+Math.max(8,wr-3),9),cond("Burpee Broad Jumps - max distance singles, full reset",bs+"x"+Math.max(4,br-2)),stk("Goblet Walking Lunge (DB)",ls+"x"+lm+"m",""),
-      er("Compromised Run 400m - straight off the lunges",cr+"x400m"),s("Landmine Thruster",3+"x8"),bw("Side Plank with Hip Raise","3x10/side")];
-    if(f===2)return [stk("Sandbag Lunges - heavy bag",ls+"x"+lm+"m",25),er("Compromised Run 400m - straight off the lunges",cr+"x400m"),stk("Wall Balls - to 3 m target (9 kg)",ws+"x"+wr,9),
-      cond("Burpee Broad Jumps - consistent 80 percent jumps",bs+"x"+br),s("Sandbag Clean to Shoulder",3+"x6"),bw("Copenhagen Plank","3x25s/side")];
-    return [cond("Burpee Broad Jumps - breathing rhythm, steady",bs+"x"+br),stk("Sandbag Lunges - front-loaded bag",ls+"x"+lm+"m",20),stk("Wall Balls - unbroken sets (9 kg)",ws+"x"+Math.max(10,wr-2),9),
-      er("Compromised Run 400m - straight off the wall balls",cr+"x400m"),s("Single Arm DB Push Press",3+"x8/side"),bw("Dead Bug","3x10/side")];}
-  function SKB(v){var r=[2,3,4,5][v-1],wr=[15,20,25,25][v-1],bm=[10,15,20,20][v-1],lm=[20,25,25,25][v-1],f=vi(2);
-    if(f===0)return [stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),cond("Burpee Broad Jumps",r+"x"+bm+"m"),er("Compromised Run 400m - race pace off the burpees",r+"x400m"),
-      stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Compromised Run 400m - race pace off the lunges",r+"x400m"),sta("Farmers Carry",Math.max(2,r-1)+"x40m",24)];
-    if(f===1)return [stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Compromised Run 400m - race pace off the lunges",r+"x400m"),cond("Burpee Broad Jumps",r+"x"+bm+"m"),
-      er("Compromised Run 400m - race pace off the burpees",r+"x400m"),stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),er("Ski Erg 250m - hard",r+"x250m")];
-    if(f===2)return [cond("Burpee Broad Jumps",r+"x"+bm+"m"),stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),er("Compromised Run 800m - race pace off the wall balls",Math.max(1,r-1)+"x800m"),
-      stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Row Erg 500m - hard",Math.max(1,r-1)+"x500m"),sta("Farmers Carry",Math.max(2,r-1)+"x40m",24)];
-    return [stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),er("Compromised Run 1 km - race pace off the wall balls",Math.max(1,r-1)+"x1km"),cond("Burpee Broad Jumps",r+"x"+bm+"m"),
-      stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Compromised Run 400m - race pace off the lunges",r+"x400m"),stk("Jammer Press Drive (sled push sub)",Math.max(2,r-1)+"x20m","")];}
+  function SKA(v){var k=v-1,r=[2,3,4,5][k],c=[1,2,3,4][k],f=vi(0);
+    if(f===0)return [stk("Jammer Press Drive - heavy (sled push sub)",r+"x20m",""),stk("Sled Pull - heavy",r+"x20m",""),sta("Farmers Carry - heavy",r+"x40m",28),s("Sandbag Clean to Shoulder",3+"x6"),er("Compromised Run 400m - straight off the sled",c+"x400m"),bw("Copenhagen Plank","3x25s/side")];
+    if(f===1)return [sta("Farmers Carry - heavy",r+"x40m",28),stk("Sled Pull - heavy",r+"x20m",""),stk("Jammer Press Drive - heavy (sled push sub)",r+"x20m",""),er("Ski Erg 250m - heavy drag",r+"x250m"),er("Compromised Run 400m - straight off the carry",c+"x400m"),s("DB Push Press",3+"x8")];
+    if(f===2)return [er("Row Erg 500m - hard",r+"x500m"),er("Compromised Run 400m - straight off the row",c+"x400m"),stk("Jammer Press Drive - heavy (sled push sub)",r+"x20m",""),stk("Sled Pull - heavy",r+"x20m",""),sta("Sandbag Bear Hug Carry",r+"x40m",25),bw("Dead Bug","3x10/side")];
+    return [stk("Jammer Press Drive - heavy (sled push sub)",r+"x20m",""),er("Compromised Run 400m - straight off the sled",c+"x400m"),sta("Farmers Carry - heavy",r+"x40m",28),s("Single Arm DB Push Press",3+"x8/side"),er("Ski Erg 250m - heavy drag",r+"x250m"),bw("Side Plank with Hip Raise","3x10/side")];}
+  function SKB(v){var r=[2,3,4,5][v-1],f=vi(2);
+    if(f===0)return [er("Ski Erg 500m - race pace",r+"x500m"),er("Compromised Run 400m - race pace off the ski erg",r+"x400m"),stk("Jammer Press Drive (sled push sub)",r+"x20m",""),er("Compromised Run 400m - race pace off the sled",r+"x400m"),er("Row Erg 500m - race pace",r+"x500m"),sta("Farmers Carry",Math.max(2,r-1)+"x40m",24)];
+    if(f===1)return [stk("Sled Pull",r+"x20m",""),er("Compromised Run 400m - race pace off the sled",r+"x400m"),sta("Farmers Carry",r+"x40m",24),er("Compromised Run 400m - race pace off the carry",r+"x400m"),er("Row Erg 500m - race pace",r+"x500m"),er("Ski Erg 250m - hard",r+"x250m")];
+    if(f===2)return [er("Ski Erg 500m - race pace",r+"x500m"),stk("Jammer Press Drive (sled push sub)",r+"x20m",""),er("Compromised Run 800m - race pace off the sled",Math.max(1,r-1)+"x800m"),stk("Sled Pull",r+"x20m",""),er("Row Erg 500m - race pace",Math.max(1,r-1)+"x500m"),sta("Farmers Carry",Math.max(2,r-1)+"x40m",24)];
+    return [er("Row Erg 500m - race pace",r+"x500m"),er("Compromised Run 1 km - race pace off the row",Math.max(1,r-1)+"x1km"),stk("Jammer Press Drive (sled push sub)",r+"x20m",""),stk("Sled Pull",r+"x20m",""),er("Compromised Run 400m - race pace off the sled",r+"x400m"),er("Ski Erg 250m - hard",r+"x250m")];}
   function CORE(){return [bw("Dead Bug","3x10/side"),bw("Copenhagen Plank","3x25s/side"),bw("Bird Dog (banded)","3x10/side"),bw("Side Plank","3x30s/side"),bw("Hip + Thoracic Mobility","1x10min")];}
   function SIM(){return [mv("Simulation","Hyrox sim - 8 x 1km run + 8 stations","","","finish time hh:mm:ss","time"),mv("Simulation","Sled Push split","","","time mm:ss","time"),mv("Simulation","Burpee Broad Jumps split","","","time mm:ss","time"),mv("Simulation","Sandbag Lunges split","","","time mm:ss","time"),mv("Simulation","Wall Balls split","","","time mm:ss","time"),mv("Simulation","Slowest compromised 1km run","","","time mm:ss","time")];}
   function rest(d,t){return R(d,t||"Rest Day");}
   function lt(t,n){return n<=2?t+" - Light":t;}
-  function wedB(o){return o.sim?D("Wed","erg","Hyrox Simulation",SIM()):o.b?D("Wed","erg",lt("Hyrox Skills B - Race Pace",o.b),SKB(o.b)):rest("Wed");}
-  function tueA(o){return o.a?D("Tue","erg",lt("Hyrox Skills A - Strength + Technique",o.a),SKA(o.a)):rest("Tue");}
+  function wedB(o){return o.sim?D("Wed","erg","Hyrox Simulation",SIM()):o.b?D("Wed","erg",lt("Hyrox Stations B - Race Pace",o.b),SKB(o.b)):rest("Wed");}
+  function tueA(o){return o.a?D("Tue","erg",lt("Hyrox Stations A - Sleds + Carries",o.a),SKA(o.a)):rest("Tue");}
   function std(o){return [
     D("Mon","strength",lt("Lower Strength",o.n),LO(o.n)),
     tueA(o),
@@ -1074,8 +1055,8 @@ var weeks=[
   var alt=std;
   function strBlock(o){return [
     D("Mon","strength","Lower Strength",LO(o.n)),
-    D("Tue","erg","Hyrox Skills A - Strength + Technique",SKA(o.a)),
-    D("Wed","erg","Hyrox Skills B - Race Pace",SKB(o.b)),
+    D("Tue","erg","Hyrox Stations A - Sleds + Carries",SKA(o.a)),
+    D("Wed","erg","Hyrox Stations B - Race Pace",SKB(o.b)),
     D("Thu","strength","Upper Push + Pull",UP(o.n)),
     D("Fri","strength","Core + Mobility",CORE()),
     rest("Sat"),rest("Sun")];}
@@ -1092,7 +1073,7 @@ var weeks=[
   build("base27","Runna Wk 2 · Base",std,{n:3,a:2,b:2});
   build("base27","Runna Wk 3 · Base",std,{n:3,a:3,b:2});
   build("base27","Runna Wk 4 · Base",alt,{n:3,a:3,b:2},"Runna has a Tuesday run this week. The Tuesday session is done after the run.");
-  build("intro27","Runna Wk 5 · Hyrox Intro",std,{n:3,a:3,b:3},"Skills B (race pace) starts building.");
+  build("intro27","Runna Wk 5 · Hyrox Intro",std,{n:3,a:3,b:3},"Stations B (race pace) starts building.");
   build("intro27","Runna Wk 6 · Hyrox Intro",std,{n:3,a:3,b:3});
   build("peak27","Runna Wk 7 · Peak Mileage",std,{n:3,a:3,b:2},"Lower body is Mon/Tue only, so legs are fresh for the long run.");
   build("deload","Runna Wk 8 · Deload",alt,{n:2,a:2,b:1},"Deload. Light lifting. Runna has a Tuesday run this week.");
@@ -1113,7 +1094,7 @@ var weeks=[
   add("recovery","Recovery - Post-Manchester","Walking and mobility until Fri. Easy runs only from Sat (not in Runna). Olympia is 2 weeks away.",
     [rest("Mon"),rest("Tue"),rest("Wed"),rest("Thu"),rest("Fri"),D("Sat","run-easy","Easy Run 30-40 min (manual)",[]),D("Sun","run-easy","Easy Run 30-40 min (manual)",[])]);
   add("taper2","Hyrox Taper - Olympia Week","Light only. Date assumed Sun 2 May (latest day of the 24 Apr - 2 May window). Move the race day with the swap button once confirmed.",
-    [D("Mon","strength","Lower Strength - Light",LO(2)),D("Tue","erg","Hyrox Skills A - Light",SKA(1)),D("Wed","erg","Hyrox Skills B - Sharpener (agree station splits with partner)",SKB(1)),
+    [D("Mon","strength","Lower Strength - Light",LO(2)),D("Tue","erg","Hyrox Stations A - Light",SKA(1)),D("Wed","erg","Hyrox Stations B - Sharpener (agree station splits with partner)",SKB(1)),
      D("Thu","strength","Upper Push + Pull - Light",UP(2)),D("Fri","run-easy","Shakeout Run 20 min (manual)",[]),rest("Sat","Rest - travel, check-in, agree splits with partner"),
      D("Sun","race","HYROX OLYMPIA - Doubles",[mv("Race","HYROX Olympia Doubles","","","finish time","time")])]);
 
@@ -1121,10 +1102,10 @@ var weeks=[
   add("recovery","Recovery - Post-Olympia","Complete rest. Walking only.",allRest());
   add("phase4","Cardiff Build - Wk 1","Solo Open means all 8 stations yourself, so station volume matters more than for doubles. No Runna plan now: keep easy aerobic running at 25-35 km/wk.",strBlock({n:3,a:3,b:3}));
   add("phase4","Cardiff Build - Wk 2","Last hard week. Solo Hyrox simulation on Wednesday, then ease off.",
-    [D("Mon","strength","Lower Strength",LO(3)),D("Tue","erg","Hyrox Skills A - Strength + Technique",SKA(3)),D("Wed","erg","Hyrox Simulation - Solo (all 8 stations)",SIM()),
+    [D("Mon","strength","Lower Strength",LO(3)),D("Tue","erg","Hyrox Stations A - Sleds + Carries",SKA(3)),D("Wed","erg","Hyrox Simulation - Solo (all 8 stations)",SIM()),
      D("Thu","strength","Upper Push + Pull - Light",UP(2)),D("Fri","strength","Core + Mobility",CORE()),rest("Sat"),rest("Sun")]);
   add("taper2","Hyrox Taper - Cardiff Week","Light only. Race day assumed Sat 29 May (latest day of the 20-29 May window). Move it with the swap button once your slot is known.",
-    [D("Mon","strength","Lower Activation",SQUAT_RW),D("Tue","erg","Hyrox Skills A - Light",SKA(1)),D("Wed","erg","Hyrox Skills B - Sharpener",SKB(1)),rest("Thu"),
+    [D("Mon","strength","Lower Activation",SQUAT_RW),D("Tue","erg","Hyrox Stations A - Light",SKA(1)),D("Wed","erg","Hyrox Stations B - Sharpener",SKB(1)),rest("Thu"),
      rest("Fri","Rest - kit check, race prep"),D("Sat","race","HYROX CARDIFF - Open Singles",[mv("Race","HYROX Cardiff Men Open","","","finish time","time")]),rest("Sun")]);
   add("recovery","Recovery - Post-Cardiff","Complete rest. Walking only.",allRest());
   // Strength block until the Amsterdam build starts (assumed Mon 5 Jul)
@@ -1223,6 +1204,13 @@ function parseIcalDate(str){
   if(!str)return null;str=str.replace(/^.*:/,"");
   return new Date(parseInt(str.slice(0,4),10),parseInt(str.slice(4,6),10)-1,parseInt(str.slice(6,8),10));
 }
+function runnaDiag(all){
+  var t0=new Date();t0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());var kinds={},near=[];
+  all.forEach(function(e){var u=(e["UID"]||"").replace(/[-_]?[0-9a-fA-F]{8}[-0-9a-fA-F]*$/,"").replace(/\d+$/,"");kinds[u||"(none)"]=(kinds[u||"(none)"]||0)+1;
+    var d=parseIcalDate(e["DTSTART"]);if(d&&Math.abs(d-t0)<=86400000)near.push((e["DTSTART"]||"")+" "+(e["UID"]||"").slice(0,28)+" "+(e["SUMMARY"]||"").slice(0,30));});
+  localStorage.setItem("runna_diag","Feed had "+all.length+" events. Types: "+Object.keys(kinds).map(function(k){return k+" x"+kinds[k];}).join(", ")+"\nNear today:\n"+(near.join("\n")||"(none)"));
+}
+function runnaDiagShow(){alert(localStorage.getItem("runna_diag")||"Sync first, then tap again.");}
 function runnaMerge(fresh){
   var t0=new Date();t0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
   var have={};fresh.forEach(function(e){have[e["UID"]]=1;});
@@ -1231,91 +1219,33 @@ function runnaMerge(fresh){
 }
 function isPlanned(ev){var u=(ev["UID"]||"");return u.indexOf("PLAN_WORKOUT")>=0&&!/COMPLET/i.test(u);}
 
-var STRAVA_ACTS=[];
-function stravaFnUrl(){return "/.netlify/functions/strava";}
-function stravaAuthGet(){try{return JSON.parse(localStorage.getItem("strava_auth")||"null");}catch(e){return null;}}
-function stravaSetStatus(m){var el=document.getElementById("stravaStatus");if(el)el.textContent=m;}
-function stravaCall(body){return fetch(stravaFnUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(tx){var j={};try{j=JSON.parse(tx);}catch(e){}if(!r.ok)throw new Error(j.error||("Server "+r.status));return j;});});}
-function stravaLoad(){try{STRAVA_ACTS=JSON.parse(localStorage.getItem("strava_acts")||"[]");}catch(e){STRAVA_ACTS=[];}}
-function stravaDayKey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
-function getStravaForDate(date){var k=stravaDayKey(date);return STRAVA_ACTS.filter(function(a){return a.d===k;});}
-function stravaFmtT(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;return (h?h+":"+("0"+m).slice(-2):m)+":"+("0"+x).slice(-2);}
-function buildStravaCard(a){
-  var parts=[];var run=/Run|Walk|Hike/.test(a.ty);
-  if(a.dist>0)parts.push((a.dist/1000).toFixed(a.dist>=10000?1:2)+" km");
-  parts.push(stravaFmtT(a.mt));
-  if(run&&a.dist>0)parts.push(stravaFmtT(a.mt/(a.dist/1000))+" /km");
-  if(a.hr)parts.push("♥ "+Math.round(a.hr)+(a.mhr?" (max "+Math.round(a.mhr)+")":""));
-  if(a.el>=50)parts.push(Math.round(a.el)+" m up");
-  return '<div class="strava-card"><div class="strava-card-title">'+esc(a.n||a.ty)+'</div><div class="strava-card-stats">'+esc(a.ty.replace(/([a-z])([A-Z])/g,"$1 $2"))+" • "+esc(a.tm||"")+"<br>"+esc(parts.join(" • "))+'</div></div>';
+var DOSE_TABLE={"2026-12-07":[5,5,5],"2026-12-14":[5,5,5],"2026-12-21":[8,8,8],"2026-12-28":[10,10,10],"2027-01-04":[12,10,12],"2027-01-11":[15,12,15],"2027-01-18":[20,15,20],"2027-01-25":[25,20,25],"2027-02-01":[30,25,30],"2027-02-08":[20,15,20],"2027-02-15":[35,30,35],"2027-02-22":[25,20,25],"2027-03-01":[40,35,40],"2027-03-08":[50,40,50],"2027-03-15":[60,50,60],"2027-03-22":[70,55,70],"2027-03-29":[50,40,50],"2027-04-05":[40,30,40],"2027-04-12":[15,10,15],"2027-04-19":[0,0,0],"2027-04-26":[40,30,40],"2027-05-03":[10,10,10],"2027-05-10":[75,60,75],"2027-05-17":[100,80,100],"2027-05-24":[50,40,50],"2027-05-31":[0,0,0],"2027-06-07":[60,50,60],"2027-06-14":[80,65,80],"2027-06-21":[50,40,50],"2027-06-28":[100,80,100],"2027-07-05":[40,30,40],"2027-07-12":[40,30,40],"2027-07-19":[40,30,40],"2027-07-26":[40,30,40],"2027-08-02":[40,30,40],"2027-08-09":[40,30,40],"2027-08-16":[40,30,40],"2027-08-23":[40,30,40],"2027-08-30":[40,30,40],"2027-09-06":[40,30,40],"2027-09-13":[40,30,40],"2027-09-20":[40,30,40],"2027-09-27":[40,30,40],"2027-10-04":[40,30,40],"2027-10-11":[25,20,25],"2027-10-18":[25,20,25],"2027-10-25":[10,10,10],"2027-11-01":[0,0,0],"2027-11-08":[0,0,0]};
+function doseMonKey(d){var m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return m.getFullYear()+"-"+pad2(m.getMonth()+1)+"-"+pad2(m.getDate());}
+function doseDayKey(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+function doseFor(date){
+  if(!date)return null;var v=DOSE_TABLE[doseMonKey(date)];if(!v||!v[0])return null;
+  try{var f=findWeekDay(date);if(f&&f.day&&f.day.type==="race")return null;}catch(e){}
+  return v;
 }
-function stravaSection(date){
-  if(!date)return "";var acts=getStravaForDate(date);if(!acts.length)return "";
-  var h='<div class="strava-section"><div class="strava-sec-hdr"><div class="strava-dot"></div><span>Done - Strava</span></div>';
-  acts.forEach(function(a){h+=buildStravaCard(a);});return h+"</div>";
+function doseHas(date){return !!doseFor(date);}
+function doseState(dk){try{return JSON.parse(localStorage.getItem("hx_dose_"+dk)||"{}");}catch(e){return {};}}
+function doseToggle(btn){
+  var dk=btn.getAttribute("data-dk"),f=btn.getAttribute("data-f");var st=doseState(dk);st[f]=st[f]?0:1;
+  try{localStorage.setItem("hx_dose_"+dk,JSON.stringify(st));}catch(e){}
+  btn.classList.toggle("on",!!st[f]);btn.textContent=st[f]?"\u2713":"";
 }
-function stravaUpdateUi(){
-  var au=stravaAuthGet();var btn=document.getElementById("stravaBtn");var gear=document.getElementById("stravaGear");
-  if(!au){stravaSetStatus("Not connected");if(btn){btn.textContent="Connect";btn.disabled=false;}if(gear)gear.style.display="none";return;}
-  if(btn){btn.textContent="Sync";btn.disabled=false;}if(gear)gear.style.display="";
-  var now=new Date();var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));var km=0,n=0;
-  STRAVA_ACTS.forEach(function(a){var p=a.d.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);if(d>=mon&&/Run/.test(a.ty)){km+=a.dist/1000;n++;}});
-  var meta={};try{meta=JSON.parse(localStorage.getItem("strava_meta")||"{}");}catch(e){}
-  stravaSetStatus((au.name?au.name+" · ":"")+"this week "+km.toFixed(1)+" km, "+n+" runs"+(meta.at?" · synced "+meta.at:""));
+function doseSection(date){
+  var v=doseFor(date);if(!v)return "";var dk=doseDayKey(date);var st=doseState(dk);
+  var pct=Math.round(((v[0]/100)+(v[1]/80)+(v[2]/100))/3*100);
+  var rows=[["w","Wall Balls (6 kg)",v[0]+" reps"],["b","Burpee Broad Jumps",v[1]+" m"],["l","Sandbag Lunges",v[2]+" m"]];
+  var h='<div class="dose-section"><div class="dose-hdr"><span>Daily Dose</span><span>'+pct+'% of solo race</span></div>';
+  rows.forEach(function(r){
+    h+='<div class="dose-row"><button class="dose-chk'+(st[r[0]]?" on":"")+'" data-dk="'+dk+'" data-f="'+r[0]+'" onclick="event.stopPropagation();doseToggle(this)">'+(st[r[0]]?"\u2713":"")+'</button><div class="dose-name">'+r[1]+'</div><div class="dose-num">'+r[2]+'</div></div>';
+  });
+  h+='<div class="dose-foot">Solo race: 100 wall balls, 80 m burpee broad jumps, 100 m lunges. Spread it through the day in sets of 5 to 10. Use the 20 kg bag once lunges pass about 30 m.</div></div>';
+  return h;
 }
-function stravaRefreshViews(){try{if(typeof buildTodayView==="function")buildTodayView();if(typeof rebuildCalendar==="function")rebuildCalendar();}catch(e){}}
-function stravaPrimary(){if(!stravaAuthGet())stravaConnect();else stravaSync();}
-function stravaConnect(){
-  stravaSetStatus("Opening Strava...");
-  stravaCall({action:"config"}).then(function(c){
-    var ru=location.origin+location.pathname;
-    location.href="https://www.strava.com/oauth/authorize?client_id="+encodeURIComponent(c.client_id)+"&redirect_uri="+encodeURIComponent(ru)+"&response_type=code&approval_prompt=auto&scope="+encodeURIComponent("read,activity:read_all");
-  }).catch(function(e){stravaSetStatus("Setup problem: "+e.message);});
-}
-function stravaDisconnect(){
-  if(!confirm("Disconnect Strava? Synced activities stay on this device."))return;
-  try{localStorage.removeItem("strava_auth");}catch(e){}stravaUpdateUi();
-}
-function stravaToken(){
-  var au=stravaAuthGet();if(!au)return Promise.reject(new Error("Not connected"));
-  if(au.expires_at*1000>Date.now()+60000)return Promise.resolve(au.access_token);
-  return stravaCall({action:"refresh",refresh_token:au.refresh_token}).then(function(t){
-    au.access_token=t.access_token;au.refresh_token=t.refresh_token||au.refresh_token;au.expires_at=t.expires_at;
-    localStorage.setItem("strava_auth",JSON.stringify(au));return au.access_token;});
-}
-function stravaSync(){
-  var btn=document.getElementById("stravaBtn");if(btn)btn.disabled=true;stravaSetStatus("Syncing...");
-  var meta={};try{meta=JSON.parse(localStorage.getItem("strava_meta")||"{}");}catch(e){}
-  var after=meta.last?meta.last-7*86400:Math.floor(Date.now()/1000)-120*86400;
-  var got=[];
-  return stravaToken().then(function(tok){
-    function page(p){return stravaCall({action:"activities",access_token:tok,after:after,page:p}).then(function(list){
-      list.forEach(function(a){got.push({id:a.id,n:a.name,ty:a.sport_type||a.type||"Workout",d:(a.start_date_local||"").slice(0,10),tm:(a.start_date_local||"").slice(11,16),dist:a.distance||0,mt:a.moving_time||0,hr:a.average_heartrate||0,mhr:a.max_heartrate||0,el:a.total_elevation_gain||0});});
-      if(list.length>=100&&p<8)return page(p+1);});}
-    return page(1);
-  }).then(function(){
-    var by={};STRAVA_ACTS.forEach(function(a){by[a.id]=a;});got.forEach(function(a){by[a.id]=a;});
-    STRAVA_ACTS=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return (a.d+a.tm)<(b.d+b.tm)?1:-1;});
-    var d=new Date();localStorage.setItem("strava_acts",JSON.stringify(STRAVA_ACTS));
-    localStorage.setItem("strava_meta",JSON.stringify({last:Math.floor(Date.now()/1000),at:("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}));
-    stravaUpdateUi();stravaRefreshViews();
-  }).catch(function(e){stravaSetStatus("Sync failed: "+e.message);if(btn)btn.disabled=false;});
-}
-function stravaInit(){
-  stravaLoad();stravaUpdateUi();
-  var p=new URLSearchParams(location.search);var code=p.get("code"),scope=p.get("scope"),err=p.get("error");
-  if(err==="access_denied"){history.replaceState(null,"",location.pathname);stravaSetStatus("Strava access was declined");return;}
-  if(code&&scope&&scope.indexOf("activity")>=0){
-    history.replaceState(null,"",location.pathname);stravaSetStatus("Connecting...");
-    stravaCall({action:"token",code:code}).then(function(t){
-      localStorage.setItem("strava_auth",JSON.stringify({access_token:t.access_token,refresh_token:t.refresh_token,expires_at:t.expires_at,name:(t.athlete&&t.athlete.firstname)||""}));
-      stravaUpdateUi();return stravaSync();
-    }).catch(function(e){stravaSetStatus("Connect failed: "+e.message);});
-  }else if(stravaAuthGet()){
-    var meta={};try{meta=JSON.parse(localStorage.getItem("strava_meta")||"{}");}catch(e){}
-    if(!meta.last||Date.now()/1000-meta.last>3600)stravaSync();
-  }
-}
+function appendDoseCard(el,date){var h=doseSection(date);if(!h)return;var box=document.createElement("div");box.innerHTML=h;el.appendChild(box);}
 function getRunnaForDate(date){
   var y=date.getFullYear(),m=date.getMonth(),d=date.getDate();
   return RUNNA_EVENTS.filter(function(ev){
@@ -1340,6 +1270,7 @@ function buildRunnaCard(ev){
   return h;
 }
 function appendRunnaCards(el,date){
+  appendDoseCard(el,date);
   var evs=getRunnaForDate(date);if(!evs.length)return;
   var rh='<div class="runna-section"><div class="runna-sec-hdr"><div class="runna-dot"></div><span class="runna-sec-name">Runna Plan</span></div>';
   evs.forEach(function(ev){rh+=buildRunnaCard(ev);});rh+='</div>';
@@ -1361,7 +1292,7 @@ function updateRunnaStatus(){
   }catch(e){}
 }
 function openRunnaSetup(){
-  try{var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");var inp=document.getElementById("runnaUrlInput");if(inp)inp.value=meta.url||"";}catch(e){}
+  try{var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");var inp=document.getElementById("runnaUrlInput");if(inp)inp.value=meta.url||"https://cal.runna.com/20b5653689c52dddbf577b3acf9a80bc.ics";}catch(e){}
   var msg=document.getElementById("runnaSyncMsg");if(msg){msg.textContent="";msg.style.color="#71717a";}
   document.getElementById("runnaSetupOverlay").style.display="flex";
   setTimeout(function(){var inp=document.getElementById("runnaUrlInput");if(inp)inp.focus();},100);
@@ -1382,7 +1313,7 @@ function importFromUrl(){
       if(!text||text.indexOf("BEGIN:VCALENDAR")<0)throw new Error("not ical");
       var all=parseIcal(text);var planned=all.filter(isPlanned);
       if(!planned.length)throw new Error("no sessions");
-      planned=runnaMerge(planned);RUNNA_EVENTS=planned;
+      try{runnaDiag(all);}catch(e){}planned=runnaMerge(planned);RUNNA_EVENTS=planned;
       try{localStorage.setItem("runna_events",JSON.stringify(planned));
         var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");meta.url=url;
         meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});meta.lastTs=Date.now();
@@ -1409,7 +1340,7 @@ function doSync(){
       if(!text||text.indexOf("BEGIN:VCALENDAR")<0)throw new Error("not ical");
       var all=parseIcal(text);var planned=all.filter(isPlanned);
       if(!planned.length)throw new Error("no sessions");
-      planned=runnaMerge(planned);RUNNA_EVENTS=planned;
+      try{runnaDiag(all);}catch(e){}planned=runnaMerge(planned);RUNNA_EVENTS=planned;
       try{localStorage.setItem("runna_events",JSON.stringify(planned));
         var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");meta.url=url;
         meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});meta.lastTs=Date.now();
@@ -2028,7 +1959,7 @@ function scheduleReminderCheck(){
 function checkAndScheduleReminder(){try{if(localStorage.getItem("hx_notif")==="1"&&Notification.permission==="granted")scheduleReminderCheck();}catch(e){}}
 function initApp(){
   if(initApp._done)return;initApp._done=true;
-  loadTheme();loadRunnaData();updateRunnaStatus();stravaInit();try{var rm=JSON.parse(localStorage.getItem('runna_meta')||'{}');if(rm.url&&(!rm.lastTs||Date.now()-rm.lastTs>3*3600*1000))doSync();}catch(e){}checkAndScheduleReminder();
+  loadTheme();loadRunnaData();updateRunnaStatus();try{['strava_auth','strava_acts','strava_meta'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}try{var rm=JSON.parse(localStorage.getItem('runna_meta')||'{}');if(!rm.url){rm.url='https://cal.runna.com/20b5653689c52dddbf577b3acf9a80bc.ics';localStorage.setItem('runna_meta',JSON.stringify(rm));}if(rm.url&&(!rm.lastTs||Date.now()-rm.lastTs>3*3600*1000))doSync();}catch(e){}checkAndScheduleReminder();
   var frow=document.getElementById("filters");
   var _t0=new Date();_t0.setHours(0,0,0,0);
   function phaseIsPast(id){var any=false;for(var i=0;i<weeks.length;i++){if(weeks[i].ph!==id)continue;any=true;var r=parseWeekDates(weeks[i].dt);if(!r||r.end>=_t0)return false;}return any;}
