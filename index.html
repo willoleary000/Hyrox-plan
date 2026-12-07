@@ -1030,16 +1030,33 @@ var weeks=[
   var cur=new Date(2026,11,7);
   function add(ph,lbl,note,days){weeks.push({ph:ph,lbl:lbl,dt:rng(cur),note:note||"",days:days});cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+7);}
   function sh(n){return Math.max(2,n-1);}
-  function UP(n){return [s("Jammer Press - both arms (heavy)",n+"x6"),bw("Pull-ups (weighted if able)",n+"xAMRAP"),s("Bench Press or DB Bench",sh(n)+"x8"),s("Single Arm DB Row",sh(n)+"x10/side"),er("Ski Erg - 250m hard",n+"x250m"),s("Landmine Rotation",sh(n)+"x10/side")];}
-  function LO(n){return [s("Back Squat",n+"x5"),s("Romanian Deadlift",n+"x8"),s("Bulgarian Split Squat",sh(n)+"x8/side"),bw("Nordic Hamstring Curl",sh(n)+"x6"),s("Jammer Press - alternating",n+"x8/arm"),bw("Hanging Leg Raise",sh(n)+"x10")];}
+  function vi(k){return (weeks.length+(k||0))%4;}
+  function UP(n){
+    if(weeks.length%2===1)return [s("Jammer Press - single arm, half kneeling",n+"x8/side"),bw("Chin-ups (weighted if able)",n+"xAMRAP"),s("Incline DB Press",sh(n)+"x8"),s("Chest Supported Row",sh(n)+"x10"),er("Row Erg - 500m hard",n+"x500m"),s("Landmine Rotation",sh(n)+"x10/side")];
+    return [s("Jammer Press - both arms (heavy)",n+"x6"),bw("Pull-ups (weighted if able)",n+"xAMRAP"),s("Bench Press or DB Bench",sh(n)+"x8"),s("Single Arm DB Row",sh(n)+"x10/side"),er("Ski Erg - 250m hard",n+"x250m"),s("Landmine Rotation",sh(n)+"x10/side")];}
+  function LO(n){
+    if(weeks.length%2===1)return [s("Front Squat",n+"x5"),s("Trap Bar Deadlift",n+"x5"),s("Loaded Step-Up",sh(n)+"x8/side"),bw("Nordic Hamstring Curl",sh(n)+"x6"),s("Jammer Press - alternating",n+"x8/arm"),bw("Hanging Leg Raise",sh(n)+"x10")];
+    return [s("Back Squat",n+"x5"),s("Romanian Deadlift",n+"x8"),s("Bulgarian Split Squat",sh(n)+"x8/side"),bw("Nordic Hamstring Curl",sh(n)+"x6"),s("Jammer Press - alternating",n+"x8/arm"),bw("Hanging Leg Raise",sh(n)+"x10")];}
   function PO(n){return [s("Romanian Deadlift",n+"x8"),s("Trap Bar Deadlift",sh(n)+"x5"),s("Single Leg RDL",sh(n)+"x8/side"),s("Hip Thrust",sh(n)+"x10"),bw("Nordic Hamstring Curl",sh(n)+"x6"),bw("Side Plank with Hip Raise",sh(n)+"x10/side")];}
   function ST(r,kg){return [stk("Jammer Press Drive (sled push sub)",r+"x20m",""),stk("Sled Pull",r+"x20m",""),stk("Sandbag Lunges",r+"x20m",20),cond("Burpee Broad Jumps",r+"x10"),er("Row Erg",r+"x500m"),sta("Farmers Carry",r+"x40m",kg||24)];}
-  function SKA(v){var k=v-1,ws=[2,3,4,5][k],wr=[12,15,15,15][k],bs=[2,3,4,5][k],br=[6,8,10,10][k],ls=[2,3,4,4][k],lm=[20,20,20,25][k],cr=[1,2,3,4][k];
-    return [stk("Wall Balls - heavy ball (9 kg)",ws+"x"+wr,9),cond("Burpee Broad Jumps - technique, controlled",bs+"x"+br),stk("Sandbag Lunges - heavy bag",ls+"x"+lm+"m",25),
-      er("Compromised Run 400m - straight off the lunges",cr+"x400m"),s("DB Push Press",(v>2?4:3)+"x8"),bw("Copenhagen Plank","3x25s/side")];}
-  function SKB(v){var r=[2,3,4,5][v-1],wr=[15,20,25,25][v-1],bm=[10,15,20,20][v-1],lm=[20,25,25,25][v-1];
-    return [stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),cond("Burpee Broad Jumps",r+"x"+bm+"m"),er("Compromised Run 400m - race pace off the burpees",r+"x400m"),
-      stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Compromised Run 400m - race pace off the lunges",r+"x400m"),sta("Farmers Carry",Math.max(2,r-1)+"x40m",24)];}
+  function SKA(v){var k=v-1,ws=[2,3,4,5][k],wr=[12,15,15,15][k],bs=[2,3,4,5][k],br=[6,8,10,10][k],ls=[2,3,4,4][k],lm=[20,20,20,25][k],cr=[1,2,3,4][k],f=vi(0);
+    if(f===0)return [stk("Wall Balls - heavy ball (9 kg)",ws+"x"+wr,9),cond("Burpee Broad Jumps - technique, controlled",bs+"x"+br),stk("Sandbag Lunges - heavy bag",ls+"x"+lm+"m",25),
+      er("Compromised Run 400m - straight off the lunges",cr+"x400m"),s("DB Push Press",(v>2?4:3)+"x8"),bw("Copenhagen Plank","3x25s/side")];
+    if(f===1)return [stk("Wall Balls - pause 2s in bottom (9 kg)",ws+"x"+Math.max(8,wr-3),9),cond("Burpee Broad Jumps - max distance singles, full reset",bs+"x"+Math.max(4,br-2)),stk("Goblet Walking Lunge (DB)",ls+"x"+lm+"m",""),
+      er("Compromised Run 400m - straight off the lunges",cr+"x400m"),s("Landmine Thruster",3+"x8"),bw("Side Plank with Hip Raise","3x10/side")];
+    if(f===2)return [stk("Sandbag Lunges - heavy bag",ls+"x"+lm+"m",25),er("Compromised Run 400m - straight off the lunges",cr+"x400m"),stk("Wall Balls - to 3 m target (9 kg)",ws+"x"+wr,9),
+      cond("Burpee Broad Jumps - consistent 80 percent jumps",bs+"x"+br),s("Sandbag Clean to Shoulder",3+"x6"),bw("Copenhagen Plank","3x25s/side")];
+    return [cond("Burpee Broad Jumps - breathing rhythm, steady",bs+"x"+br),stk("Sandbag Lunges - front-loaded bag",ls+"x"+lm+"m",20),stk("Wall Balls - unbroken sets (9 kg)",ws+"x"+Math.max(10,wr-2),9),
+      er("Compromised Run 400m - straight off the wall balls",cr+"x400m"),s("Single Arm DB Push Press",3+"x8/side"),bw("Dead Bug","3x10/side")];}
+  function SKB(v){var r=[2,3,4,5][v-1],wr=[15,20,25,25][v-1],bm=[10,15,20,20][v-1],lm=[20,25,25,25][v-1],f=vi(2);
+    if(f===0)return [stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),cond("Burpee Broad Jumps",r+"x"+bm+"m"),er("Compromised Run 400m - race pace off the burpees",r+"x400m"),
+      stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Compromised Run 400m - race pace off the lunges",r+"x400m"),sta("Farmers Carry",Math.max(2,r-1)+"x40m",24)];
+    if(f===1)return [stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Compromised Run 400m - race pace off the lunges",r+"x400m"),cond("Burpee Broad Jumps",r+"x"+bm+"m"),
+      er("Compromised Run 400m - race pace off the burpees",r+"x400m"),stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),er("Ski Erg 250m - hard",r+"x250m")];
+    if(f===2)return [cond("Burpee Broad Jumps",r+"x"+bm+"m"),stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),er("Compromised Run 800m - race pace off the wall balls",Math.max(1,r-1)+"x800m"),
+      stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Row Erg 500m - hard",Math.max(1,r-1)+"x500m"),sta("Farmers Carry",Math.max(2,r-1)+"x40m",24)];
+    return [stk("Wall Balls - race weight (6 kg)",r+"x"+wr,6),er("Compromised Run 1 km - race pace off the wall balls",Math.max(1,r-1)+"x1km"),cond("Burpee Broad Jumps",r+"x"+bm+"m"),
+      stk("Sandbag Lunges (20 kg)",r+"x"+lm+"m",20),er("Compromised Run 400m - race pace off the lunges",r+"x400m"),stk("Jammer Press Drive (sled push sub)",Math.max(2,r-1)+"x20m","")];}
   function CORE(){return [bw("Dead Bug","3x10/side"),bw("Copenhagen Plank","3x25s/side"),bw("Bird Dog (banded)","3x10/side"),bw("Side Plank","3x30s/side"),bw("Hip + Thoracic Mobility","1x10min")];}
   function SIM(){return [mv("Simulation","Hyrox sim - 8 x 1km run + 8 stations","","","finish time hh:mm:ss","time"),mv("Simulation","Sled Push split","","","time mm:ss","time"),mv("Simulation","Burpee Broad Jumps split","","","time mm:ss","time"),mv("Simulation","Sandbag Lunges split","","","time mm:ss","time"),mv("Simulation","Wall Balls split","","","time mm:ss","time"),mv("Simulation","Slowest compromised 1km run","","","time mm:ss","time")];}
   function rest(d,t){return R(d,t||"Rest Day");}
@@ -1206,7 +1223,7 @@ function parseIcalDate(str){
   if(!str)return null;str=str.replace(/^.*:/,"");
   return new Date(parseInt(str.slice(0,4),10),parseInt(str.slice(4,6),10)-1,parseInt(str.slice(6,8),10));
 }
-function isPlanned(ev){return (ev["UID"]||"").indexOf("UPCOMING_PLAN_WORKOUT")>=0;}
+function isPlanned(ev){var u=(ev["UID"]||"");return u.indexOf("PLAN_WORKOUT")>=0&&!/COMPLET/i.test(u);}
 
 var STRAVA_ACTS=[];
 function stravaFnUrl(){return "/.netlify/functions/strava";}
@@ -1326,7 +1343,14 @@ function loadRunnaData(){try{var v=localStorage.getItem("runna_events");RUNNA_EV
 function updateRunnaStatus(){
   var el=document.getElementById("runnaStatus");if(!el)return;
   try{var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");
-    if(RUNNA_EVENTS.length&&meta.lastSync)el.textContent=RUNNA_EVENTS.length+" sessions synced \u00b7 "+meta.lastSync;
+    if(RUNNA_EVENTS.length&&meta.lastSync){
+      var t0=new Date();t0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+      var ds=RUNNA_EVENTS.map(function(e){return parseIcalDate(e["DTSTART"]);}).filter(function(d){return d&&d>=t0;}).sort(function(a,b){return a-b;});
+      var todayN=ds.filter(function(d){return d.getTime()===t0.getTime();}).length;
+      var nx=ds.filter(function(d){return d.getTime()>t0.getTime();})[0];
+      var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      el.textContent=(todayN?todayN+" today":"none today")+(nx?" \u00b7 next "+nx.getDate()+" "+MN[nx.getMonth()]:"")+" \u00b7 "+RUNNA_EVENTS.length+" synced "+meta.lastSync;
+    }
     else el.textContent="Tap Sync to connect your plan";
   }catch(e){}
 }
@@ -1355,7 +1379,7 @@ function importFromUrl(){
       RUNNA_EVENTS=planned;
       try{localStorage.setItem("runna_events",JSON.stringify(planned));
         var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");meta.url=url;
-        meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});
+        meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});meta.lastTs=Date.now();
         localStorage.setItem("runna_meta",JSON.stringify(meta));
       }catch(e){}
       if(btn)btn.disabled=false;closeRunnaSetup();updateRunnaStatus();showSyncSuccess(planned.length);
@@ -1382,7 +1406,7 @@ function doSync(){
       RUNNA_EVENTS=planned;
       try{localStorage.setItem("runna_events",JSON.stringify(planned));
         var meta=JSON.parse(localStorage.getItem("runna_meta")||"{}");meta.url=url;
-        meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});
+        meta.lastSync=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"});meta.lastTs=Date.now();
         localStorage.setItem("runna_meta",JSON.stringify(meta));
       }catch(e){}
       if(btn)btn.disabled=false;updateRunnaStatus();showSyncSuccess(planned.length);
@@ -1998,7 +2022,7 @@ function scheduleReminderCheck(){
 function checkAndScheduleReminder(){try{if(localStorage.getItem("hx_notif")==="1"&&Notification.permission==="granted")scheduleReminderCheck();}catch(e){}}
 function initApp(){
   if(initApp._done)return;initApp._done=true;
-  loadTheme();loadRunnaData();updateRunnaStatus();stravaInit();checkAndScheduleReminder();
+  loadTheme();loadRunnaData();updateRunnaStatus();stravaInit();try{var rm=JSON.parse(localStorage.getItem('runna_meta')||'{}');if(rm.url&&(!rm.lastTs||Date.now()-rm.lastTs>3*3600*1000))doSync();}catch(e){}checkAndScheduleReminder();
   var frow=document.getElementById("filters");
   var _t0=new Date();_t0.setHours(0,0,0,0);
   function phaseIsPast(id){var any=false;for(var i=0;i<weeks.length;i++){if(weeks[i].ph!==id)continue;any=true;var r=parseWeekDates(weeks[i].dt);if(!r||r.end>=_t0)return false;}return any;}
