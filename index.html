@@ -32,6 +32,33 @@ input[type=number]{-moz-appearance:textfield}
 .dose-num{font-size:.95rem;font-weight:700;color:#4ade80}
 .dose-foot{font-size:.68rem;color:#71717a;margin-top:8px;line-height:1.5}
 body.light .dose-section{background:#f0fdf4;border-color:#bbf7d0}body.light .dose-name{color:#14532d}body.light .dose-hdr{color:#15803d}
+#lib-view{display:none;padding:12px 16px 80px;background:#0a0a0a;min-height:100vh}
+body.light #lib-view{background:#f0f0f0}
+.lib-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lib-title{font-size:1rem;font-weight:700;color:#e4e4e7}
+.lib-new{font-size:.75rem;font-weight:700;padding:8px 14px;border-radius:10px;border:none;background:#14b8a6;color:#04201c;cursor:pointer}
+.lib-card{background:#111;border:1px solid #262626;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.lib-name{font-size:1.05rem;font-weight:700;color:#e4e4e7}
+.lib-meta{font-size:.72rem;color:#14b8a6;font-weight:600;margin-top:3px}
+.lib-items{margin:10px 0 6px}
+.lib-item{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #1f1f1f;font-size:.85rem;color:#d4d4d8}
+.lib-item span:last-child{color:#a1a1aa;white-space:nowrap}
+.lib-note{font-size:.72rem;color:#71717a;margin-top:6px;white-space:pre-line}
+.lib-btns{display:flex;gap:8px;margin-top:12px}
+.lib-btn{flex:1;padding:10px;border-radius:10px;border:1px solid #2a2a2a;background:#1a1a1a;color:#a1a1aa;font-size:.78rem;font-weight:600;cursor:pointer}
+.lib-btn.pri{background:#14b8a6;border-color:#14b8a6;color:#04201c;font-weight:700;flex:2}
+.lib-empty{text-align:center;color:#52525b;font-size:.85rem;padding:40px 0}
+.lib-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:960;display:none;align-items:flex-end}
+.lib-modal{background:#171717;border-radius:20px 20px 0 0;width:100%;padding:22px 16px 40px;border-top:1px solid #134e4a;max-height:92vh;overflow:auto}
+.lib-mtitle{font-size:1rem;font-weight:700;color:#e4e4e7;margin-bottom:12px}
+.lib-lbl{font-size:.68rem;color:#71717a;margin:8px 0 4px;font-weight:600}
+.lib-in{width:100%;border:1px solid #2a2a2a;border-radius:10px;padding:10px 12px;font-size:.85rem;color:#e4e4e7;background:#1a1a1a;font-family:inherit}
+.lib-in:focus{outline:none;border-color:#14b8a6}
+textarea.lib-in{min-height:120px;resize:vertical}
+.lib-row2{display:flex;gap:8px}.lib-row2>div{flex:1}
+.lib-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#14b8a6;color:#04201c;font-weight:700;font-size:.8rem;padding:10px 18px;border-radius:12px;z-index:990}
+body.light .lib-card{background:#fff;border-color:#e4e4e7}body.light .lib-name{color:#18181b}body.light .lib-item{color:#3f3f46;border-color:#f4f4f5}
+body.light .lib-modal{background:#fff}body.light .lib-in{background:#f4f4f5;color:#18181b;border-color:#d4d4d8}body.light .lib-mtitle,body.light .lib-title{color:#18181b}
 .runna-bar-setup{font-size:.72rem;color:#a16207;background:none;border:none;cursor:pointer;padding:0 4px}
 .hdr{background:#111111;padding:20px 16px 16px;border-bottom:1px solid #1f1f1f}
 .hdr h1{font-size:1.2rem;font-weight:700;color:#f4f4f5}
@@ -475,6 +502,7 @@ window.onerror=function(msg,src,line){
   <button class="tab" id="tabToday" onclick="switchTab('today')">Today</button>
   <button class="tab" id="tabWeights" onclick="switchTab('weights')">Weights</button>
   <button class="tab" id="tabOv" onclick="switchTab('ov')">Overview</button>
+  <button class="tab" id="tabLib" onclick="switchTab('lib')">Library</button>
 </div>
 
 <div class="runna-bar">
@@ -513,6 +541,24 @@ window.onerror=function(msg,src,line){
   <div id="weights-dynamic" style="padding:0 16px 60px"></div>
 </div>
 <div id="overview"></div>
+<div id="lib-view"></div>
+<div class="lib-overlay" id="libEditOverlay"><div class="lib-modal">
+  <div class="lib-mtitle" id="libEditTitle">New workout</div>
+  <div class="lib-lbl">Name</div><input class="lib-in" id="libName" placeholder="e.g. On / off">
+  <div class="lib-row2"><div><div class="lib-lbl">Rounds</div><input class="lib-in" id="libRounds" type="number" inputmode="numeric" value="1" min="1"></div>
+  <div><div class="lib-lbl">Rest between rounds</div><input class="lib-in" id="libRest" placeholder="1m 30s"></div>
+  <div><div class="lib-lbl">Total time</div><input class="lib-in" id="libDur" placeholder="28m 30s"></div></div>
+  <div class="lib-lbl">Exercises, one per line as: name | amount</div>
+  <textarea class="lib-in" id="libItems" placeholder="Run | 400 m&#10;Russian KB Swings | 15 rep&#10;Burpee To Plate | 10 rep"></textarea>
+  <div class="lib-lbl">Notes (optional)</div><input class="lib-in" id="libNotes" placeholder="Pacing, weights, how it should feel">
+  <div class="lib-btns"><button class="lib-btn" onclick="libCloseEdit()">Cancel</button><button class="lib-btn pri" onclick="libSaveEdit()">Save workout</button></div>
+</div></div>
+<div class="lib-overlay" id="libAddOverlay"><div class="lib-modal">
+  <div class="lib-mtitle" id="libAddTitle">Add to a day</div>
+  <div class="lib-lbl">Date</div><input class="lib-in" id="libAddDate" type="date">
+  <div class="lib-lbl" id="libAddMsg" style="min-height:18px"></div>
+  <div class="lib-btns"><button class="lib-btn" onclick="libCloseAdd()">Cancel</button><button class="lib-btn pri" onclick="libConfirmAdd()">Add to this day</button></div>
+</div></div>
 </div>
 <script>
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -742,8 +788,7 @@ function getDayDate(week,dayName){
 }
 function buildDay(day,wi,di,week,isSwapped,posDay){
   var key="hx_w"+wi+"d"+di;var mvs=day.mvs||[];
-  var isRest=day.type==="rest"||mvs.length===0;
-  var st=loadState(key);var custom=loadCustom(wi,di);var total=mvs.length+custom.length;
+  var st=loadState(key);var custom=loadCustom(wi,di);var isRest=(day.type==="rest"||mvs.length===0)&&custom.length===0;var total=mvs.length+custom.length;
   var doneCount=0;
   if(!isRest){mvs.forEach(function(_,i){if((st.c||{})[String(i)])doneCount++;});custom.forEach(function(_,ci){if((st.c||{})["c_"+ci])doneCount++;});}
   var allDone=total>0&&doneCount===total;var ctx=week?week.lbl:"";
@@ -887,7 +932,7 @@ function setPhase(ph){
 }
 function switchTab(tab){
   currentTab=tab;
-  ["cal","today","weights","ov"].forEach(function(t){var el=document.getElementById("tab"+t.charAt(0).toUpperCase()+t.slice(1));if(el)el.classList.toggle("on",t===tab);});
+  ["cal","today","weights","ov","lib"].forEach(function(t){var el=document.getElementById("tab"+t.charAt(0).toUpperCase()+t.slice(1));if(el)el.classList.toggle("on",t===tab);});
   ["weeks","filters","wcount"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=tab==="cal"?"":"none";});
   if(tab==="cal")refreshCalendarRunna();
   var sectEl=document.querySelector(".sect");if(sectEl)sectEl.style.display=tab==="cal"?"":"none";
@@ -895,6 +940,8 @@ function switchTab(tab){
   if(tab==="today")buildTodayView();
   var wvEl=document.getElementById("weights-view");
   if(tab==="weights"){wvEl.style.display="block";buildWeightsView();}else{wvEl.style.display="none";}
+  var lvEl=document.getElementById("lib-view");
+  if(lvEl){if(tab==="lib"){lvEl.style.display="block";buildLibView();}else lvEl.style.display="none";}
   var ovEl=document.getElementById("overview");
   if(tab==="ov"){ovEl.style.display="block";ovEl.innerHTML="";buildOverview();}else ovEl.style.display="none";
 }
@@ -1217,9 +1264,9 @@ function runnaMerge(fresh){
   var keep=(RUNNA_EVENTS||[]).filter(function(e){if(!isPlanned(e)||have[e["UID"]])return false;var d=parseIcalDate(e["DTSTART"]);return d&&d<=t0;});
   return fresh.concat(keep);
 }
-function isPlanned(ev){var u=(ev["UID"]||"");return u.indexOf("PLAN_WORKOUT")>=0&&!/COMPLET/i.test(u);}
+function isPlanned(ev){var u=(ev["UID"]||"");return !/COMPLET|ACTIVIT|DONE|LOGGED|CANCEL/i.test(u);}
 
-var DOSE_TABLE={"2026-12-07":[5,5,5],"2026-12-14":[5,5,5],"2026-12-21":[8,8,8],"2026-12-28":[10,10,10],"2027-01-04":[12,10,12],"2027-01-11":[15,12,15],"2027-01-18":[20,15,20],"2027-01-25":[25,20,25],"2027-02-01":[30,25,30],"2027-02-08":[20,15,20],"2027-02-15":[35,30,35],"2027-02-22":[25,20,25],"2027-03-01":[40,35,40],"2027-03-08":[50,40,50],"2027-03-15":[60,50,60],"2027-03-22":[70,55,70],"2027-03-29":[50,40,50],"2027-04-05":[40,30,40],"2027-04-12":[15,10,15],"2027-04-19":[0,0,0],"2027-04-26":[40,30,40],"2027-05-03":[10,10,10],"2027-05-10":[75,60,75],"2027-05-17":[100,80,100],"2027-05-24":[50,40,50],"2027-05-31":[0,0,0],"2027-06-07":[60,50,60],"2027-06-14":[80,65,80],"2027-06-21":[50,40,50],"2027-06-28":[100,80,100],"2027-07-05":[40,30,40],"2027-07-12":[40,30,40],"2027-07-19":[40,30,40],"2027-07-26":[40,30,40],"2027-08-02":[40,30,40],"2027-08-09":[40,30,40],"2027-08-16":[40,30,40],"2027-08-23":[40,30,40],"2027-08-30":[40,30,40],"2027-09-06":[40,30,40],"2027-09-13":[40,30,40],"2027-09-20":[40,30,40],"2027-09-27":[40,30,40],"2027-10-04":[40,30,40],"2027-10-11":[25,20,25],"2027-10-18":[25,20,25],"2027-10-25":[10,10,10],"2027-11-01":[0,0,0],"2027-11-08":[0,0,0]};
+var DOSE_TABLE={"2026-12-07":[5,5,5],"2026-12-14":[5,5,5],"2026-12-21":[8,6,5],"2026-12-28":[10,7,5],"2027-01-04":[12,7,6],"2027-01-11":[15,8,8],"2027-01-18":[20,10,10],"2027-01-25":[25,14,13],"2027-02-01":[30,17,15],"2027-02-08":[20,10,10],"2027-02-15":[35,21,18],"2027-02-22":[25,14,13],"2027-03-01":[40,24,20],"2027-03-08":[50,28,25],"2027-03-15":[60,34,30],"2027-03-22":[70,38,35],"2027-03-29":[50,28,25],"2027-04-05":[40,21,20],"2027-04-12":[15,7,8],"2027-04-19":[0,0,0],"2027-04-26":[40,21,20],"2027-05-03":[10,7,5],"2027-05-10":[75,41,38],"2027-05-17":[100,55,50],"2027-05-24":[50,28,25],"2027-05-31":[0,0,0],"2027-06-07":[60,34,30],"2027-06-14":[80,45,40],"2027-06-21":[50,28,25],"2027-06-28":[100,55,50],"2027-07-05":[40,21,20],"2027-07-12":[40,21,20],"2027-07-19":[40,21,20],"2027-07-26":[40,21,20],"2027-08-02":[40,21,20],"2027-08-09":[40,21,20],"2027-08-16":[40,21,20],"2027-08-23":[40,21,20],"2027-08-30":[40,21,20],"2027-09-06":[40,21,20],"2027-09-13":[40,21,20],"2027-09-20":[40,21,20],"2027-09-27":[40,21,20],"2027-10-04":[40,21,20],"2027-10-11":[25,14,13],"2027-10-18":[25,14,13],"2027-10-25":[10,7,5],"2027-11-01":[0,0,0],"2027-11-08":[0,0,0]};
 function doseMonKey(d){var m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return m.getFullYear()+"-"+pad2(m.getMonth()+1)+"-"+pad2(m.getDate());}
 function doseDayKey(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
 function doseFor(date){
@@ -1236,16 +1283,99 @@ function doseToggle(btn){
 }
 function doseSection(date){
   var v=doseFor(date);if(!v)return "";var dk=doseDayKey(date);var st=doseState(dk);
-  var pct=Math.round(((v[0]/100)+(v[1]/80)+(v[2]/100))/3*100);
-  var rows=[["w","Wall Balls (6 kg)",v[0]+" reps"],["b","Burpee Broad Jumps",v[1]+" m"],["l","Sandbag Lunges",v[2]+" m"]];
+  var pct=Math.round(((v[0]/100)+(v[1]/55)+(v[2]/50))/3*100);
+  var rows=[["w","Wall Balls (9 kg)",v[0]+" reps"],["b","Burpee Broad Jumps",v[1]+" reps"],["l","Sandbag Lunges (20 kg)",v[2]+" per side"]];
   var h='<div class="dose-section"><div class="dose-hdr"><span>Daily Dose</span><span>'+pct+'% of solo race</span></div>';
   rows.forEach(function(r){
     h+='<div class="dose-row"><button class="dose-chk'+(st[r[0]]?" on":"")+'" data-dk="'+dk+'" data-f="'+r[0]+'" onclick="event.stopPropagation();doseToggle(this)">'+(st[r[0]]?"\u2713":"")+'</button><div class="dose-name">'+r[1]+'</div><div class="dose-num">'+r[2]+'</div></div>';
   });
-  h+='<div class="dose-foot">Solo race: 100 wall balls, 80 m burpee broad jumps, 100 m lunges. Spread it through the day in sets of 5 to 10. Use the 20 kg bag once lunges pass about 30 m.</div></div>';
+  h+='<div class="dose-foot">Solo race: 100 wall balls, 80 m of burpee broad jumps (about 55 jumps), 100 m of lunges (about 50 per side). Spread it through the day in sets of 5 to 10. Lunges are with the 20 kg bag.</div></div>';
   return h;
 }
 function appendDoseCard(el,date){var h=doseSection(date);if(!h)return;var box=document.createElement("div");box.innerHTML=h;el.appendChild(box);}
+
+var LIB_EDIT_ID=null,LIB_ADD_ID=null;
+function libSeeds(){return [
+  {id:"w_onoff",name:"On / off",rounds:6,rest:"1m 30s",dur:"28m 30s",notes:"",items:[{nm:"Run",qty:"400 m"},{nm:"Russian KB Swings",qty:"15 rep"},{nm:"Burpee To Plate",qty:"10 rep"}]},
+  {id:"w_fortime1",name:"For time",rounds:5,rest:"2m",dur:"",notes:"For time. Rest 2m after each round.",items:[{nm:"Box Jump",qty:"3 rep"},{nm:"Barbell Front Squat",qty:"5 rep"},{nm:"DB Reverse Lunges",qty:"12 rep"},{nm:"Bodyweight Squats",qty:"25 rep"}]},
+  {id:"w_sledrow",name:"Sled Row Wallball Engine",rounds:5,rest:"",dur:"Est. 56m",notes:"For time. 5 mixed rounds, only round 1 was visible when saved. Later rounds may differ, so edit them in.",items:[{nm:"Row Erg",qty:"1 km \u00b7 7/10 RPE"},{nm:"Sled Push",qty:"50 m \u00b7 8/10 RPE"},{nm:"Wall Balls",qty:"25 rep \u00b7 8/10 RPE"}]},
+  {id:"w_wpyramid",name:"Weighted Pyramid Engine",rounds:5,rest:"",dur:"About 33m",notes:"For time. 5 mixed rounds, only round 1 was visible when saved. Later rounds may differ, so edit them in.",items:[{nm:"Run",qty:"400 m \u00b7 Steady \u00b7 7/10 RPE"},{nm:"Wall Balls",qty:"10 rep \u00b7 Controlled \u00b7 8/10 RPE"},{nm:"Ski Erg",qty:"12 calories \u00b7 Steady \u00b7 7/10 RPE"},{nm:"Alternate DB Snatch",qty:"8 rep \u00b7 Moderate \u00b7 8/10 RPE"}]},
+  {id:"w_runlunge",name:"Run Lunge EMOM",rounds:3,rest:"",dur:"20m",notes:"EMOM, 4 intervals of 2m per round: do the work, rest for the remaining time. Last interval is 1m of rest.",items:[{nm:"Run",qty:"200 m"},{nm:"DB Goblet Squat",qty:"12 rep"},{nm:"DB Reverse Lunges",qty:"Max reps"},{nm:"Rest",qty:"1m"}]},
+  {id:"w_burpeeemom",name:"Burpee Efficiency EMOM",rounds:5,rest:"",dur:"20m",notes:"EMOM, 4 intervals of 1m per round: do the work, rest for the remaining time. Last interval is rest.",items:[{nm:"Burpee Broad Jump",qty:"12 rep"},{nm:"Run",qty:"200 m"},{nm:"Air Squats",qty:"15 rep"},{nm:"Rest",qty:"1m"}]},
+  {id:"w_longamrap",name:"Long Endurance AMRAP",rounds:1,rest:"",dur:"1h",notes:"AMRAP: repeat as many rounds as possible in 1h. Medicine ball. From ROXFIT. Aerobic and muscular endurance, moderate.",items:[{nm:"Run",qty:"800 m"},{nm:"Wall Balls",qty:"30 rep"},{nm:"Push Ups",qty:"20 rep"},{nm:"Burpee Broad Jump",qty:"15 rep"}]}
+];}
+function libLoad(){
+  var lib=[];try{var raw=localStorage.getItem("hx_lib");lib=raw?(JSON.parse(raw)||[]):[];}catch(e){lib=[];}
+  var seeded=[];try{seeded=JSON.parse(localStorage.getItem("hx_lib_seeded")||"[]");}catch(e){seeded=[];}
+  if(localStorage.getItem("hx_lib")!==null&&!seeded.length&&lib.some(function(w){return w.id==="w_onoff";}))seeded=["w_onoff"];
+  var changed=false;
+  libSeeds().forEach(function(s){if(seeded.indexOf(s.id)<0){seeded.push(s.id);if(!lib.some(function(w){return w.id===s.id;})){lib.push(s);}changed=true;}});
+  if(changed){try{localStorage.setItem("hx_lib_seeded",JSON.stringify(seeded));}catch(e){}libSave(lib);}
+  return lib;
+}
+function libSave(arr){try{localStorage.setItem("hx_lib",JSON.stringify(arr));if(typeof markDirty==="function")markDirty();}catch(e){}}
+function libToast(m){var t=document.createElement("div");t.className="lib-toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},2200);}
+function buildLibView(){
+  var el=document.getElementById("lib-view");if(!el)return;var lib=libLoad();
+  var h='<div class="lib-top"><div class="lib-title">Workout Library</div><button class="lib-new" onclick="libOpenEdit(null)">+ New workout</button></div>';
+  if(!lib.length)h+='<div class="lib-empty">No saved workouts yet.<br>Tap + New workout to add one.</div>';
+  lib.forEach(function(w){
+    var meta=[];if(w.rounds>1)meta.push(w.rounds+" rounds");if(w.rest)meta.push("rest "+w.rest);if(w.dur)meta.push(w.dur);
+    h+='<div class="lib-card"><div class="lib-name">'+esc(w.name)+'</div><div class="lib-meta">'+esc(meta.join(" · ")||"Single round")+'</div><div class="lib-items">';
+    (w.items||[]).forEach(function(i){h+='<div class="lib-item"><span>'+esc(i.nm)+'</span><span>'+esc(i.qty||"")+'</span></div>';});
+    h+='</div>'+(w.notes?'<div class="lib-note">'+esc(w.notes)+'</div>':'');
+    h+='<div class="lib-btns"><button class="lib-btn" onclick="libOpenEdit(\''+w.id+'\')">Edit</button><button class="lib-btn" onclick="libDelete(\''+w.id+'\')">Delete</button><button class="lib-btn pri" onclick="libOpenAdd(\''+w.id+'\')">Add to day</button></div></div>';
+  });
+  el.innerHTML=h;
+}
+function libOpenEdit(id){
+  LIB_EDIT_ID=id;var w=null;if(id){libLoad().forEach(function(x){if(x.id===id)w=x;});}
+  document.getElementById("libEditTitle").textContent=w?"Edit workout":"New workout";
+  document.getElementById("libName").value=w?w.name:"";
+  document.getElementById("libRounds").value=w?w.rounds:1;
+  document.getElementById("libRest").value=w?(w.rest||""):"";
+  document.getElementById("libDur").value=w?(w.dur||""):"";
+  document.getElementById("libItems").value=w?(w.items||[]).map(function(i){return i.nm+(i.qty?" | "+i.qty:"");}).join("\n"):"";
+  document.getElementById("libNotes").value=w?(w.notes||""):"";
+  document.getElementById("libEditOverlay").style.display="flex";
+}
+function libCloseEdit(){document.getElementById("libEditOverlay").style.display="none";}
+function libSaveEdit(){
+  var name=document.getElementById("libName").value.trim();if(!name){document.getElementById("libName").focus();return;}
+  var items=document.getElementById("libItems").value.split("\n").map(function(l){return l.trim();}).filter(Boolean).map(function(l){var p=l.split("|");return{nm:p[0].trim(),qty:(p.slice(1).join("|")||"").trim()};}).filter(function(i){return i.nm;});
+  if(!items.length){document.getElementById("libItems").focus();return;}
+  var rounds=Math.max(1,parseInt(document.getElementById("libRounds").value,10)||1);
+  var w={id:LIB_EDIT_ID||("w_"+Date.now().toString(36)),name:name,rounds:rounds,rest:document.getElementById("libRest").value.trim(),dur:document.getElementById("libDur").value.trim(),notes:document.getElementById("libNotes").value.trim(),items:items};
+  var lib=libLoad();var found=false;lib=lib.map(function(x){if(x.id===w.id){found=true;return w;}return x;});if(!found)lib.unshift(w);
+  libSave(lib);libCloseEdit();buildLibView();
+}
+function libDelete(id){
+  var lib=libLoad();var w=null;lib.forEach(function(x){if(x.id===id)w=x;});if(!w)return;
+  if(!confirm("Delete \""+w.name+"\" from the library? Days it was already added to keep it."))return;
+  libSave(lib.filter(function(x){return x.id!==id;}));buildLibView();
+}
+function libOpenAdd(id){
+  LIB_ADD_ID=id;var w=null;libLoad().forEach(function(x){if(x.id===id)w=x;});if(!w)return;
+  var n=new Date();document.getElementById("libAddDate").value=n.getFullYear()+"-"+pad2(n.getMonth()+1)+"-"+pad2(n.getDate());
+  document.getElementById("libAddTitle").textContent="Add \""+w.name+"\" to a day";
+  document.getElementById("libAddMsg").textContent="";document.getElementById("libAddOverlay").style.display="flex";
+}
+function libCloseAdd(){document.getElementById("libAddOverlay").style.display="none";}
+function libConfirmAdd(){
+  var w=null;libLoad().forEach(function(x){if(x.id===LIB_ADD_ID)w=x;});if(!w)return;
+  var v=document.getElementById("libAddDate").value;var msg=document.getElementById("libAddMsg");
+  if(!v){msg.textContent="Pick a date";return;}
+  var d=localDate(v);var f=findWeekDay(d);
+  if(!f){msg.textContent="That date is outside the plan.";return;}
+  var wi=f.wi,di=f.di;var arr=loadCustom(wi,di);
+  var sec=w.name+(w.rounds>1?" · "+w.rounds+" rounds":"")+(w.rest?" · rest "+w.rest:"")+(w.dur?" · "+w.dur:"");
+  (w.items||[]).forEach(function(i){arr.push({nm:i.nm,st:(w.rounds>1&&w.rounds<=20)?(w.rounds+"x"+(i.qty||"1")):(i.qty||""),tr:null,sc:sec});});
+  saveCustom(wi,di,arr);if(typeof markDirty==="function")markDirty();
+  libCloseAdd();
+  try{refreshDayBody(wi,di,weeks[wi]?weeks[wi].lbl:"");}catch(e){}
+  try{invalidateOverview();}catch(e){}
+  libToast("Added to "+DAY_NAMES[d.getDay()]+" "+d.getDate()+" "+MONTH_NAMES[d.getMonth()]);
+}
 function getRunnaForDate(date){
   var y=date.getFullYear(),m=date.getMonth(),d=date.getDate();
   return RUNNA_EVENTS.filter(function(ev){
@@ -1477,7 +1607,7 @@ function buildTodayView(){
   }
   var wi=found.wi,di=found.di,week=found.week,day=found.day;
   var key="hx_w"+wi+"d"+di;var st=loadState(key);var custom=loadCustom(wi,di);var ov=loadOverrides(wi,di);
-  var mvs=day.mvs||[];var isRest=day.type==="rest"||(mvs.length===0&&custom.length===0);
+  var mvs=day.mvs||[];var isRest=(day.type==="rest"||mvs.length===0)&&custom.length===0;
   var html=navHtml;
   html+='<div class="today-header"><div class="today-date-lbl">'+esc(dateStr)+'</div><div class="today-title">'+esc(day.t)+'</div><div class="today-week">'+esc(week.lbl)+"  \u00b7  "+esc(week.dt)+'</div></div>';
   if(isRest){
