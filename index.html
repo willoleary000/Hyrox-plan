@@ -1290,7 +1290,7 @@ function doseSection(date){
   rows.forEach(function(r){
     h+='<div class="dose-row"><button class="dose-chk'+(st[r[0]]?" on":"")+'" data-dk="'+dk+'" data-f="'+r[0]+'" onclick="event.stopPropagation();doseToggle(this)">'+(st[r[0]]?"\u2713":"")+'</button><div class="dose-name">'+r[1]+'</div><div class="dose-num">'+r[2]+'</div></div>';
   });
-  h+='<div class="dose-foot">Solo race: 100 wall balls, 80 m of burpee broad jumps (about 55 jumps), 100 m of lunges (about 50 per side). Spread it through the day in sets of 5 to 10. Lunges are with the 20 kg bag. Farmers hold: total time holding your two 28 kg kettlebells at your sides, in sets of 20 to 60 s (longer sets as you build). Race weight is 24 kg, so this is heavier than race day. Dead hang: add it up across the day in sets, bar or rings, to protect your grip for the sled pull and carries.</div></div>';
+  h+='</div>';
   return h;
 }
 function appendDoseCard(el,date){var h=doseSection(date);if(!h)return;var box=document.createElement("div");box.innerHTML=h;el.appendChild(box);}
