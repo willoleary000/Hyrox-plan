@@ -861,7 +861,7 @@ function buildDay(day,wi,di,week,isSwapped,posDay){
     runnaEvs.forEach(function(ev){if(typeof buildRunnaCard==="function")html+=buildRunnaCard(ev);});
     html+='</div>';
   }
-  html+=readinessSection(dayDate)+doseSection(dayDate)+benchSection(dayDate);
+  html+=doseSection(dayDate)+benchSection(dayDate);
   if(isRest&&!runnaEvs.length&&!doseHas(dayDate)){html+='<div style="text-align:center;padding:16px 0;color:#3f3f46;font-size:.8rem">&#128716; Rest Day</div>';}
   if(typeof getExtraSessions==="function"){
     var extras=getExtraSessions(wi,di);
@@ -1356,7 +1356,7 @@ function doseSection(date){
   h+='</div>';
   return h;
 }
-function appendDoseCard(el,date){var h=readinessSection(date)+doseSection(date)+benchSection(date);if(!h)return;var box=document.createElement("div");box.innerHTML=h;el.appendChild(box);}
+function appendDoseCard(el,date){var h=doseSection(date)+benchSection(date);if(!h)return;var box=document.createElement("div");box.innerHTML=h;el.appendChild(box);}
 
 var LIB_EDIT_ID=null,LIB_ADD_ID=null;
 function libSeeds(){return [
